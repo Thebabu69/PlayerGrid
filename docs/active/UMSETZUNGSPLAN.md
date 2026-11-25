@@ -494,9 +494,8 @@ daher auf den textlichen Kriterien von FA-DL-25.
   vorerst erhalten: Der vorhandene Verifier prüft seine Snapshot-/Restore-
   Semantik, obwohl keine Produktiv-Aufrufstelle existiert. Gezielte Tests für
   Zeitachse, Task-Rennen, Refresh-Auslassung und Dispatch-Fehler sind ergänzt.
-  Ausführung ist blockiert, weil
-  `.venv/Scripts/python.exe` in dieser Arbeitsumgebung fehlt; daher sind die
-  Änderungen noch nicht verifiziert.
+  Ausführung ist blockiert, weil `.venv/Scripts/python.exe` in dieser
+  Arbeitsumgebung fehlt; daher sind die Änderungen noch nicht verifiziert.
   **Nächster Schritt:** Keine erneute Einzelplayer-Netztrennung. Die gezielten
   Regressionstests ausführen und nach erfolgreichem Lauf `position_ms` und
   `duration_ms` im neuen Medienzeitraum bestätigen. Die Mehrplayer-Stalls und

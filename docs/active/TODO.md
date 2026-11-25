@@ -202,9 +202,9 @@ weiterhin offen. Details und Einzelstatus stehen im
   hielten eine bekannte Dauer für Nicht-Growing-Quellen fest. Reconnect und
   Reload setzen jetzt beide Werte zurück. Zusätzlich werden Player-Detail-
   controls im Downloadzyklus nur einmal aktualisiert und konkurrierende
-  manuelle/automatische Reconnects pro Player blockiert. Regressionstests sind
-  ergänzt, aber wegen fehlender `.venv/Scripts/python.exe` noch nicht
-  ausgeführt. Die
+  manuelle/automatische Reconnects pro Player blockiert; fehlgeschlagener
+  Dispatch löst die Sperre wieder. Regressionstests sind ergänzt, aber wegen
+  fehlender `.venv/Scripts/python.exe` noch nicht ausgeführt. Die
   Einzelplayer-Netzunterbrechung lief gepuffert ohne Freeze; die Mehrplayer-
   Stalls und 100-s-Refreshzyklen vom 24.11. bleiben ein separater Befund.
   Details in
