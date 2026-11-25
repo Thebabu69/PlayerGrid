@@ -4,7 +4,7 @@
 **Autoritativer Entwicklungsplan:** [`UMSETZUNGSPLAN.md`](UMSETZUNGSPLAN.md)  
 **Changelog:** [`RECENT_CHANGES.md`](RECENT_CHANGES.md)  
 
-**Stand:** 2026-11-09
+**Stand:** 2026-11-25
 
 ## Referenzvergleich: Phase 4 abgeschlossen (2026-11-24)
 
@@ -34,6 +34,19 @@ ist im Browser geprüft. Gemischte Qualitätsstufen mit separatem Audio bleiben
 auf Nutzerentscheidung adaptiv; unbekannte Auflösungen sowie Reload/Reconnect
 sind nicht vollständig abgesichert. Details und Nachweise in
 [`UMSETZUNGSPLAN.md`](UMSETZUNGSPLAN.md#schritt-10).
+
+**Review-Nachtrag (2026-11-25):**
+
+- **Player-Stabilität:** Der dokumentierte Grid-Ausfall mit Reload-Schleife
+  bleibt ursächlich ungeklärt; Logdaten und automatisierte Tests ersetzen
+  keine korrelierte Flet-/Live-Abnahme (Schritt 10).
+- **Downloadpanel:** FA-DL-25 war fälschlich als erfüllt markiert. Der aktuelle
+  Control-Aufbau weicht vom Soll ab; die konkreten Abweichungen und
+  Abnahmekriterien stehen in Schritt 4.
+- **Roomcards-Semantik:** „Region/Ethnie“ ist eine heuristische Text-/Tag-
+  Zuordnung, kein verlässliches Datenfeld. „Aufnahme“ startet zugleich den
+  Player und die Auto-Aufnahme. Die fachliche Wortwahl und ein getrennter
+  Abspielpfad bleiben offen; siehe FA-RC-32 und RC/P.
 
 **Statuspflege bei Umsetzung:** Wird ein offener Punkt bearbeitet, den passenden TODO-Eintrag direkt gegen Soll-Anforderung, aktuellen Code und tatsächlich ausgeführte Tests bzw. Abnahme prüfen. Danach den TODO- und Planstatus mit dem belegten Ergebnis synchronisieren. Ein erledigter Implementierungspunkt ist nicht automatisch vollständig abgenommen; offene Tests oder manuelle Prüfungen bleiben separat offen. Bereits abgehakte, nicht berührte Punkte werden dabei nicht pauschal erneut auditiert. Die verbindliche Regel steht in den [Spielregeln des Umsetzungsplans](UMSETZUNGSPLAN.md#spielregeln-für-jeden-schritt).
 
@@ -75,6 +88,9 @@ sind nicht vollständig abgesichert. Details und Nachweise in
   - [ ] **Semantik:** Entscheiden, ob **„Aufnahme“** als Öffnen-und-
     Aufnehmen-Aktion beibehalten, eindeutiger benannt oder um einen
     getrennten Abspielpfad ergänzt wird.
+  - [ ] **Filtersemantik:** „Region/Ethnie“ als heuristische Suche über
+    mehrere Textfelder einschließlich Tags kennzeichnen oder fachlich
+    präzisieren; keine exakte Ethnie-Klassifikation behaupten.
   - [ ] **Player:** Reconnect-/Seek-Freeze im echten Flet-/Live-Stream-
     Fenster mit und ohne aktive Aufnahme abnehmen; die bestehende
     Freeze-Diagnose und ihre Logs sind dokumentiert, aber der echte
@@ -122,7 +138,8 @@ sind nicht vollständig abgesichert. Details und Nachweise in
 
 - **UI-Modernisierung Desktop & Roomcards Master (2026-10-17):**
   - Kompaktes Spaltenmenü Option C (`[ ⊞ 2 Spalten ▾ ]`, damals Presets 1/2/3/4; am 27.10. auf 1–8 erweitert).
-  - Download-Panel mit Tabs `[Aktiv (X)]` / `[Behalten (Y)]`.
+  - Download-Panel mit Tabs `[Aktiv (X)]` / `[Behalten (Y)]` (damaliger Stand;
+    FA-DL-25 verlangt zusätzlich „Gelöscht“ und ein separates Tab-Layout).
   - PiP-Videoplayer im Schnittdialog integriert.
   - Roomcards Web-UI mit 180px-Kompaktraster und Tag-Filterbar.
 - **Entwicklungsplan Schritte 0 bis 11:** Automatisierte Umsetzung weitgehend abgeschlossen; manuelle Fenster-/Systemabnahmen sind bei den Schritten 1, 2, 3, 4, 8 und 10 noch offen. Schritt 12 wartet zusätzlich auf die externe Clean-Windows-Validierung (FA-QS-09). Maßgeblich ist der jeweilige Status in `UMSETZUNGSPLAN.md`.

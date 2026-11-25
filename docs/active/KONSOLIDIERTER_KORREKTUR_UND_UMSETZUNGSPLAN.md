@@ -156,6 +156,10 @@ Ursachenbehandlung bei Internetabbruch.
    Verringerung der großen Mixins ist noch nicht umgesetzt.
 6. Die Dokumentation trennt noch nicht konsequent zwischen automatisiert
    verifiziertem Verhalten und echter Desktop-/Live-/Clean-Windows-Abnahme.
+7. `FA-DL-25` war laut historischem Archiv als erfüllt markiert, obwohl der
+   aktuelle Panel-Aufbau die dokumentierten Layoutkriterien verfehlt. Der
+   Status wurde auf offen gesetzt; Soll-Ist-Befund und Flet-Abnahmekriterien
+   stehen in [Schritt 4 des Umsetzungsplans](UMSETZUNGSPLAN.md#schritt-4).
 
 ## 5. Korrekturen der Dokumentation
 

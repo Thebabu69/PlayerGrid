@@ -12,7 +12,7 @@
 | [1](#schritt-1) | Grid-Karten & Schließverhalten | P2 | mittel | FA-PL-04/05/06/17/26, FA-DL-15 | ◐ Keep/Delete-Close-Async-Pfad automatisiert bestätigt; manuelle Fensterabnahme offen |
 | [2](#schritt-2) | Doppelte Recorder | P4 | mittel | FA-DL-08 | ◐ Automatisch geprüft; Task-Manager-Abnahme offen |
 | [3](#schritt-3) | Prozess-Ende & Metadaten | P1 | mittel | FA-DL-09, FA-DL-18b | ◐ Automatisch geprüft; Prozess-/Dateiabnahme offen |
-| [4](#schritt-4) | Downloadpanel | P3 | niedrig | FA-DL-07 | ◐ Automatisch geprüft; manuelle Refresh-Abnahme offen |
+| [4](#schritt-4) | Downloadpanel: Refresh & Soll-Layout | P3 | niedrig | FA-DL-07/25 | ◐ Refresh-Abnahme und FA-DL-25-Layoutlücke offen |
 | [5](#schritt-5) | Warteschlange entfernen | P7 | niedrig | FA-DL-11, FA-DL-23 | ☑ Erledigt & verifiziert |
 | [6](#schritt-6) | Web-UI | P5, P6 | niedrig | FA-RC-18/21/27 | ☑ Erledigt & verifiziert |
 | [7](#schritt-7) | Testqualität & P10-Fix | T1–T9, P10 | mittel | FA-QS-11, FA-PL-27 | ◐ Fokus-Tests teilweise offen |
@@ -234,9 +234,9 @@ Fensterabschluss nicht ab.
 
 ## Schritt 4
 
-### P3 – Downloadpanel hängt (niedrig)
+### P3 – Downloadpanel: Refresh & Soll-Layout (niedrig)
 
-**Anforderung:** [FA-DL-07](FUNKTIONALE_ANFORDERUNGEN.md#fa-dl-07)
+**Anforderungen:** [FA-DL-07](FUNKTIONALE_ANFORDERUNGEN.md#fa-dl-07) · [FA-DL-25](FUNKTIONALE_ANFORDERUNGEN.md#fa-dl-25)
 
 **Visuelle Belege (Screenshots in `docs/img/`):**
 
@@ -246,6 +246,31 @@ Fensterabschluss nicht ab.
 - [x] Nach Schritt 1 und 2 neu prüfen, ohne zusätzlichen Code
 - [x] Fehler im `_download_refresh_loop` sichtbar loggen, Aufrufe einzeln absichern, Test mit fehlerwerfendem Aufruf
 - [ ] **Abnahme manuell:** Panel aktualisiert sich nach dem Schließen mehrerer Player weiter
+
+#### Bestätigte Soll-Ist-Lücke zu FA-DL-25 (2026-11-25)
+
+Der aktuelle Aufbau in `src/player/player_grid.py` setzt `download_tabs` in
+die Kopfzeile; `download_tabs_row` ist leer und verborgen. Die aktive Auswahl
+wird als umrandete Fläche statt als Unterstreichung dargestellt. Zudem blendet
+`src/ui/download_panel_builder.py::DownloadPanelBuilder.build_download_rows()`
+bei leeren Listen erklärende Platzhalter ein, obwohl FA-DL-25 sie ausschließt.
+Die Aktivansicht entspricht nicht der spezifizierten Neun-Spalten-Struktur;
+die Statusdarstellung ist keine grüne Statuspille mit Punkt; der Tab „Gelöscht“
+ist verborgen. Die Höhenberechnung in
+`src/ui/player_window_mixin.py::PlayerWindowMixin._update_download_panel_height()`
+berücksichtigt keine separate Tab-Zeile. Die Referenzgrafik
+`player_grid_final.png` ist im Repository nicht vorhanden; der Abgleich beruht
+daher auf den textlichen Kriterien von FA-DL-25.
+
+- [ ] Tabs in eine sichtbare, linksbündige Zeile unter der Kopfzeile setzen;
+  aktive Auswahl unterstreichen.
+- [ ] Aktivansicht und abgeschlossene Ansichten gemäß FA-DL-25 rendern;
+  keine Leer-Platzhalter verwenden. Sichtbarkeit des Tabs „Gelöscht“ mit dem
+  spezifizierten Verhalten abgleichen.
+- [ ] Panelhöhe für Kopfzeile, Tab-Zeile, sichtbaren Fortschritt und
+  Tabellenzeilen konsistent berechnen.
+- [ ] Im echten Flet-Fenster bei leerer, aktiver und abgeschlossener Liste
+  sowie schmalem Fenster abnehmen; `FA-DL-25` erst danach als erfüllt führen.
 
 ---
 
@@ -507,6 +532,7 @@ Antworten ist inzwischen bestanden. Echte externe Abnahmen bleiben separat offen
 | Weitere Filter | Das Popup konnte aus dem Viewport ragen; Escape-/Outside-Click war nicht vollständig abgesichert. | ✅ Clamping und Schließverhalten verifiziert |
 | Responsive Kacheln | Schmale Kacheln konnten den Aufnahmebutton abschneiden. | 🟡 Mindestbreite 286px/Umbruch automatisiert geprüft; echte Kachelgrößen-/Live-Media-/Fensterabnahme offen |
 | Favoriten-Tab-Latenz | Cache-Miss und fehlende Favoriten lösten erneut externe Roomlist-/Einzelraum-Aufrufe aus; der Tab-Wechsel konnte dadurch etwa 14 Sekunden dauern. | ✅ lokale Projektion ohne externe Fetches; 54 Roomcards-Tests und Web-UI-Verifier bestanden |
+| Filtersemantik | „Region/Ethnie“ ist eine heuristische Suche über mehrere Textfelder einschließlich Tags, kein kanonisches Ethnie-Datenfeld. | 🧭 Benennung und erwartete Trefferpräzision offen |
 | Aufnahme-Aktion | **„Aufnahme“** öffnet den Room und startet den Playerpfad mit Auto-Aufnahme; es ist keine reine Vorschau-/Abspielen-Aktion. Ein separater, eindeutig beschrifteter Öffnen-/Abspielen-Pfad ist nicht sichtbar. | 🧭 Entscheidung offen |
 | Aktivitäts-Tab | Die Anzeige blieb vom nächsten Laden/Refresh abhängig. | ✅ Activity-State-Watch und schneller Refresh verifiziert |
 | Suche nach Live-Start | Der Start eines Rooms löste mehrere verzögerte Roomlist-Refreshes aus und entfernte die Karte sofort aus der aktuellen Suche. | ✅ Refresh-Burst entfernt; Aktualisierung bleibt bei Tabwechsel, Reload oder regulärem Auto-Refresh |
@@ -547,6 +573,10 @@ Antworten ist inzwischen bestanden. Echte externe Abnahmen bleiben separat offen
   JavaScript-Syntaxprüfung, Python-Syntaxprüfung und `git diff --check`
   bestanden. Browser- und echte Flet-/Live-Stream-Grenzen sind getrennt
   dokumentiert.
+- [ ] **RC/P-8 – Region-/Ethnie-Filter semantisch festlegen:** Entscheiden,
+  ob die heuristische Suche über Textfelder und Tags als „Region/Ethnie“
+  beschriftet bleibt oder enger/anders definiert werden soll. Bis dahin weder
+  eine exakte Ethnie-Klassifikation noch präzise Treffer versprechen.
 
 ### Nachtrag 2026-11-07 — Umsetzung und Ursachen-Audit
 
@@ -872,7 +902,7 @@ Server-Setup überein.
 | Schritt | Thema | Anforderungen | Aufwand | Kurzbeschreibung | Status |
 | ------: | ----- | ------------- | :-----: | ---------------- | :----: |
 | **9** | **Tastenkürzel & Lautstärke** | [FA-TK-03](FUNKTIONALE_ANFORDERUNGEN.md#fa-tk-03), [FA-TK-04](FUNKTIONALE_ANFORDERUNGEN.md#fa-tk-04), [FA-TK-05](FUNKTIONALE_ANFORDERUNGEN.md#fa-tk-05), [FA-PL-25](FUNKTIONALE_ANFORDERUNGEN.md#fa-pl-25), [FA-PL-09](FUNKTIONALE_ANFORDERUNGEN.md#fa-pl-09) | niedrig | • `R` öffnet Web-UI<br>• `Strg+W` nutzt sicheren Schließpfad mit Speichern/Löschen-Dialog<br>• `M` / `Leertaste` Hover- vs. Global-Modus (`Umschalt`)<br>• Master-Lautstärke ($V_{eff} = V_{p} \cdot V_{m}/100$) & Persistenz<br>• Kein störendes Wiederherstellungs-Popup beim Start | Erledigt ☑ |
-| **10** | **Strikte 2K/1080p Auflösungsprüfung** | [FA-PL-12c](FUNKTIONALE_ANFORDERUNGEN.md#fa-pl-12c), [FA-DL-24](FUNKTIONALE_ANFORDERUNGEN.md#fa-dl-24) | niedrig | • Strikte 2K (1440p) / 1080p Prüfung bei Start & Download (kein sub-1080p Fallback)<br>• Deutsche Fehlermeldung bei Nichtverfügbarkeit in Player & Web-UI | Erledigt ☑ |
+| **10** | **Strikte 2K/1080p Auflösungsprüfung** | [FA-PL-12c](FUNKTIONALE_ANFORDERUNGEN.md#fa-pl-12c), [FA-DL-24](FUNKTIONALE_ANFORDERUNGEN.md#fa-dl-24) | niedrig | • Strikte 2K (1440p) / 1080p Prüfung bei Start & Download (kein sub-1080p Fallback)<br>• Deutsche Fehlermeldung bei Nichtverfügbarkeit in Player & Web-UI | Teilweise: Download und bekannte Varianten geprüft; Playback-Randfälle offen |
 | **11** | **Ereignisbasierte Web-UI Aktivität** | [FA-RC-25](FUNKTIONALE_ANFORDERUNGEN.md#fa-rc-25) | mittel | • Ereignisbasierte Aktiv-Markierung (Schreiben nur bei Start/Ende der Karte mit App-PID statt 1s-Heartbeat)<br>• *(Hinweis: FA-DL-12 Trim-UI ist aktuell als Reserve zurückgestellt)* | Erledigt ☑ |
 | **12** | **Packaging, Release & Clean-Windows** | [FA-QS-05](FUNKTIONALE_ANFORDERUNGEN.md#fa-qs-05), [FA-QS-06](FUNKTIONALE_ANFORDERUNGEN.md#fa-qs-06), [FA-QS-09](FUNKTIONALE_ANFORDERUNGEN.md#fa-qs-09) | mittel | • Non-blocking UI Thread Verifikation (kein `.wait()` auf Flet Main-Thread)<br>• PyInstaller Windows-Bundle (`ffmpeg`, `yt-dlp`, `flask`, `curl_cffi`)<br>• **DIST2 / DIST2B** Clean-Windows-Validierung (**immer zuletzt**) | Teilweise erledigt; FA-QS-09 offen |
 | **13** | **Video-Trim & Schnitt-Heuristiken** | [FA-DL-12](FUNKTIONALE_ANFORDERUNGEN.md#fa-dl-12), [FA-DL-21](FUNKTIONALE_ANFORDERUNGEN.md#fa-dl-21) | niedrig | • Kalibrierung von Schnittregeln anhand realer Video-Beispiele (Start-Countdowns, Standbilder/Standby-Screens, Pausen)<br>• Feinschliff für `freezedetect`/`silencedetect` und verlustfreie CLI-Schnittführung | Geplant ⏳ |
