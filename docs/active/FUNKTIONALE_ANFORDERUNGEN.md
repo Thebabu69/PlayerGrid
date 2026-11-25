@@ -4,7 +4,7 @@
 > **Ziel-Spezifikation:** Beschreibt, wie die App funktionieren soll. Haken setzen = Anforderung erfüllt und nachgewiesen.
 > Der Weg dorthin steht in [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md).
 
-**Statusstand:** 2026-11-07
+**Statusstand:** 2026-11-25
 
 **Punktuelle Klarstellung FA-RC-25/38:** 2026-11-09
 
@@ -12,22 +12,22 @@
 
 | Kennzahl | Anzahl |
 | -------- | -----: |
-| 🟢 Erfüllt | 91 |
-| 🔴🟡 Offen / teilweise | 14 |
+| 🟢 Erfüllt | 93 |
+| 🔴🟡 Offen / teilweise | 16 |
 | 📌 Dauerregeln | 4 |
-| ⚪ Reserve / zurückgestellt | 3 |
+| ⚪ Reserve / zurückgestellt | 4 |
 | 🚫 Verworfen | 3 |
-| **Gesamt** | **115** |
+| **Gesamt** | **120** |
 
->**Dokumentierter Umsetzungsgrad (erfüllt von erfüllt + offen): 87 %**
+>**Dokumentierter Umsetzungsgrad (erfüllt von erfüllt + offen): 85 %**
 
 | Bereich | Erfüllt | Offen / teilw. | Sonstige |
 | ------- | ------: | -------------: | -------: |
-| [A. Player und Grid](#a-player-und-grid) | 28 | 5 | 2 |
-| [B. Download und Aufnahme](#b-download-und-aufnahme) | 23 | 2 | 4 |
-| [C. Roomcards (Web-UI und Flet-Dialog)](#c-roomcards-web-ui-und-flet-dialog) | 31 | 5 | 0 |
+| [A. Player und Grid](#a-player-und-grid) | 30 | 5 | 2 |
+| [B. Download und Aufnahme](#b-download-und-aufnahme) | 21 | 4 | 4 |
+| [C. Roomcards (Web-UI und Flet-Dialog)](#c-roomcards-web-ui-und-flet-dialog) | 31 | 5 | 1 |
 | [D. Tastenkürzel](#d-tastenkürzel) | 5 | 0 | 0 |
-| [E. Querschnitt und Qualität](#e-querschnitt-und-qualität) | 4 | 2 | 4 |
+| [E. Querschnitt und Qualität](#e-querschnitt-und-qualität) | 6 | 2 | 4 |
 
 **Legende:** 🟢 erfüllt · 🟡 teilweise / Test oder Gegenprobe fehlt · 🔴 offen · 📌 Dauerregel · ⚪ Reserve · 🚫 verworfen
 
@@ -364,8 +364,8 @@ Erfüllungszählung übernommen. Der verbindliche Arbeitsablauf steht in
 - [ ] **FA-DL-25** 🟡 Download-Panel nach Entwurf `player_grid_final.png`: Tabs in eigener Zeile unter der Kopfzeile, linksbündig, Underline am aktiven Tab; Spaltenköpfe in Großbuchstaben (ROOM/TYP/GELADEN/DATEI); Dateiname als blauer Chip; „Geladen“ grün; Status als grüne Pille mit Punkt. Tab „Aktiv“ hat bewusst 9 statt 4 Spalten (zusätzlich #, Status, Start, Dauer, Rate); „Behalten“ und „Gelöscht“ 4 Spalten. **Keine** „leer“-Platzhalter und **keine** zustandsabhängigen Kartenrahmen (Nutzerentscheidung 18.08.). Schriftgrößen des Entwurfs nicht übernommen (Maßstab unklar).
   - **Nachweis:** Am 2026-11-25 gegen den aktiven Code geprüft und nicht erfüllt: Tabs stehen in der Kopfzeile, die vorgesehene Tab-Zeile ist leer/verborgen, Leer-Platzhalter werden gerendert, die Aktivansicht weicht vom Neun-Spalten-Soll ab, die Statuspille fehlt und „Gelöscht“ ist verborgen. Die Referenzgrafik ist nicht im Repository; textliche Kriterien sind maßgeblich. Umsetzung und Flet-Abnahme siehe [Schritt 4](UMSETZUNGSPLAN.md#schritt-4). Historischer Archivnachweis allein genügt nicht.
 
-- [x] **FA-DL-26** 🟢 Audio/Video-Sync beim Muxen getrennter Video-/Audio-Streams in `hls_download.py` und `dl_cb.py`: `aresample=async=1:min_hard_comp=0.1`, `-avoid_negative_ts make_zero`, Audio als AAC.
-  - **Nachweis:** Status: erfüllt laut Archiv; Test: Tests nicht erneut geprüft; Quelle: Archiv `todo_runbook_erledigte_20260819.md` Punkt 9
+- [ ] **FA-DL-26** 🟡 Audio/Video-Sync beim Muxen getrennter Video-/Audio-Streams in `hls_download.py` und `dl_cb.py`: Resampling mit `aresample` und `min_hard_comp=0.1`, passende Zeitstempelbehandlung und AAC.
+  - **Nachweis:** Teilweise im aktuellen Code belegt: `src/runtime/hls_download.py` setzt bei separater Audioquelle `aresample=async=1000:min_hard_comp=0.100000:first_pts=0`, `-avoid_negative_ts make_zero` und AAC. In `src/runtime/dl_cb.py` wurde kein entsprechender `aresample`- oder `-avoid_negative_ts`-Pfad gefunden; die vorhandene Loudnorm-Nachbearbeitung ist kein Beleg für den getrennten yt-dlp-Mux. Archivnachweis und ungeprüfte Tests reichen daher nicht zum Abschließen. Den tatsächlichen Muxpfad und einen repräsentativen getrennten A/V-Test klären, siehe Umsetzungsplan.
 
 - [x] **FA-DL-27** 🚫 ~~Keine Cookie-Unterstützung für Login-/altersgeprüfte Quellen (nur Chaturbate und YouTube im Einsatz; Nutzerentscheidung 18.07., YAGNI). Bei Bedarf `--cookies-from-browser`/`--cookies` in `dl_cb.py::_ytdlp_cmd()`. Keine Tooltip-Historie auf Playerkarten (verworfen 18.07.). Kein SQLite-Downloadspeicher (verworfen, Konvention „einziger State-Store“).~~
   - **Nachweis:** Status: verworfen/zurückgestellt; Quelle: Archiv `todo_runbook_erledigte_20260819.md` Punkte 8/10/13
@@ -463,8 +463,8 @@ Erfüllungszählung übernommen. Der verbindliche Arbeitsablauf steht in
 - [x] **FA-RC-29** 🟢 Tab-Wechsel nutzt nach erfolgreichem „Alle“-Abruf die lokale Roomlist (kein erneuter Timeout je Klick). Roomcards bleibt auf den Chaturbate-Feed beschränkt.
   - **Nachweis:** Test: `verify_web_ui.py`; Quelle: TODO 07.09.
 
-- [x] **FA-RC-30** 🟢 Gestaltung Web-UI nach Entwurf `docs/reference/roomcards_design.png` (archiviert unter `docs/archive/`): Werkzeugleiste mit „Ansicht“/„Einstellungen“, beschriftete Auswahlfelder „Tag-Modus“/„Bild“/„Limit“, Status rechtsbündig, Suchzeile „Suche“/„Tags“, Tag-Chips als Pillen (aktiv blau), vier große Tabs („Downloads & Live“, „Favoriten offline“ u. a.); Karte mit LIVE-Kennzeichen oben links, Zuschauerzahl unten rechts im Bild, Metazeile ohne Doppelung der Zuschauerzahl, Stern als Überlagerung im Bild. Limit-Auswahl wird an die Anfrage gebunden. Größenwerte des Entwurfs wurden bewusst **nicht** übernommen (Maßstab unklar); das Raster ist fließend (`auto-fill, minmax(300px, 1fr)`).
-  - **Nachweis:** Status: erfüllt laut Archiv; Test: `verify_web_ui.py`; Test „Startseite und Assets werden ausgeliefert“; Quelle: Archiv `aenderungen_custom_tabs.md`, `roomcards_aenderungen.md` (18.08.)
+- [x] **FA-RC-30** ⚪ **Historische Layoutreferenz, durch spätere Roomcards-Änderungen abgelöst:** Der Entwurf vom 18.08. beschrieb eine Werkzeugleiste mit „Ansicht“/„Einstellungen“, Suche/Tags und Tabs wie „Downloads & Live“. Die aktuelle UI verwendet eine kompakte Suchzeile sowie die Tabs „Alle“, „Im Grid“, „Favoriten Live“ und „Favoriten offline“; die Gestaltung ist kein aktueller Sollzustand und erzeugt keinen offenen Umsetzungspunkt. Gemeinsame Verhaltenskriterien bleiben in FA-RC-31/32 dokumentiert.
+  - **Nachweis:** Historischer Umsetzungsnachweis laut Archiv: `aenderungen_custom_tabs.md`, `roomcards_aenderungen.md` (18.08.). Gegen die aktuelle Struktur in `src/roomcards/web/index.html` geprüft; die alte Anordnung ist sichtbar ersetzt. Nicht als aktuell erfülltes Layoutkriterium zählen.
 
 - [x] **FA-RC-31** 🟢 **Dynamisches Chunk-Paging & Gesamtkontingent:** Auswahl im Dropdown „Anzeige“ definiert das Gesamtkontingent (`maxQuota`: 30, 60, 90, 180, 360, 0=alle). Seiten werden nicht blockierend geladen, sondern schrittweise beim Scrollen via `IntersectionObserver` angefordert (`page=1, 2, ...`). Das Backend berechnet `needed_pages` dynamisch (`(limit + MAX_LIMIT - 1) // MAX_LIMIT`) und liefert `has_more` präzise.
   - **Nachweis:** Status: erfüllt (Paket 7 abgeschlossen); Test: `tests/verify_player_grid.py`, `tests/verify_web_ui.py`; Quelle: Feedback 2026-10-15 (Screenshot 025543.png), P0 Reform

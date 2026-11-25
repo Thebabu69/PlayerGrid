@@ -43,6 +43,11 @@ sind nicht vollständig abgesichert. Details und Nachweise in
 - **Downloadpanel:** FA-DL-25 war fälschlich als erfüllt markiert. Der aktuelle
   Control-Aufbau weicht vom Soll ab; die konkreten Abweichungen und
   Abnahmekriterien stehen in Schritt 4.
+- **Weitere Statuskorrekturen:** FA-DL-26 ist nur für den HLS-Pfad belegt;
+  der getrennte A/V-Muxpfad in `dl_cb.py` muss erst nachvollzogen werden.
+  FA-RC-30 ist als historische, durch die spätere Web-UI abgelöste
+  Layoutreferenz aus der Liste aktueller Soll-Erfüllungen herausgenommen.
+  Dashboard-Zahlen stehen in der Spezifikation.
 - **Roomcards-Semantik:** „Region/Ethnie“ ist eine heuristische Text-/Tag-
   Zuordnung, kein verlässliches Datenfeld. „Aufnahme“ startet zugleich den
   Player und die Auto-Aufnahme. Die fachliche Wortwahl und ein getrennter

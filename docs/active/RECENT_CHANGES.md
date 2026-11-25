@@ -1,5 +1,15 @@
 # Recent Changes — Stichpunkt-Übersicht
 
+## 2026-11-25
+
+* **Erfüllungsstatus der Anforderungen nach Codeabgleich bereinigt:**
+  FA-PL-12c, FA-DL-25 und FA-DL-26 stehen wieder als teilweise/offen, bis die
+  bekannten Playback-, Panel- und A/V-Mux-Lücken geschlossen oder abgenommen
+  sind. FA-RC-30 ist als historische, später abgelöste UI-Referenz
+  gekennzeichnet. Die Dashboard-Zahlen wurden neu berechnet. Der Muxpfad von
+  `dl_cb.py` und die Paneldarstellung bleiben als Arbeit offen; Produktivcode
+  wurde nicht geändert.
+
 ## 2026-11-24
 
 * **Referenzübernahme – Session-Ownership & Steuerung (A1 abgeschlossen):**

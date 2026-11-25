@@ -160,6 +160,11 @@ Ursachenbehandlung bei Internetabbruch.
    aktuelle Panel-Aufbau die dokumentierten Layoutkriterien verfehlt. Der
    Status wurde auf offen gesetzt; Soll-Ist-Befund und Flet-Abnahmekriterien
    stehen in [Schritt 4 des Umsetzungsplans](UMSETZUNGSPLAN.md#schritt-4).
+8. `FA-DL-26` war trotz Archivstatus und ungeprüfter Tests als erfüllt
+   markiert; der Filter-/Zeitstempelpfad ist nur in `hls_download.py`
+   nachgewiesen. `FA-RC-30` beschreibt eine historische Roomcards-Anordnung,
+   die durch die aktuelle UI ersetzt wurde; sie ist jetzt als Referenz statt
+   als aktives Soll eingeordnet.
 
 ## 5. Korrekturen der Dokumentation
 
