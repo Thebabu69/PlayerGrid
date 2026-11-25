@@ -80,3 +80,27 @@ def test_player_session_set_playing_and_stop():
         host._safe_video_stop.assert_awaited_once_with(video)
 
     asyncio.run(run())
+
+
+def test_player_session_pause_failure_is_reported_as_failure():
+    async def run():
+        video = SimpleNamespace()
+        host = SimpleNamespace(
+            _safe_video_pause=AsyncMock(return_value=False),
+            _log_player_event=Mock(),
+        )
+        entry = {
+            "id": 4,
+            "video": video,
+            "player_state": {"playing": True, "user_paused": False},
+        }
+        session = PlayerSession(host, entry)
+
+        result = await session.set_playing(False)
+
+        assert result is False
+        assert entry["player_state"]["playing"] is False
+        assert entry["player_state"]["user_paused"] is True
+        host._safe_video_pause.assert_awaited_once_with(video)
+
+    asyncio.run(run())

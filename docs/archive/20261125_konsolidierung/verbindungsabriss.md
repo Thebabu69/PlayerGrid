@@ -37,7 +37,7 @@ Setze folgende Stabilitäts-, Reconnect- und Test-Fixes in PlayerGrid nach Red-b
   3. Timeout-Schutz (`< 250 ms`) in `snapshot_player_runtime_states`, `(asyncio.TimeoutError, TimeoutError)`-Handling & korrekte `delta_ms`-Berechnung im Stall-Detektor.
   4. Window-Event-Burst: `minimized` gefolgt von gleichzeitigem `focus` + `restore` -> `resume_minimized_players` wird exakt 1-mal aufgerufen.
 - Führe die neuen Tests zuerst rot aus, implementiere dann die Fixes unter `src/` (beachte MRO: Window-Methoden nur in `src/ui/player_window_mixin.py`, nicht doppelt in `src/player/player_grid.py`) und verifiziere abschließend mit:
-  - `.\.venv\Scripts\python.exe -m pytest tests\`
-  - `.\.venv\Scripts\python.exe .\tests\verify_player_grid.py`
-  - `.\.venv\Scripts\python.exe .\tests\check_flet_api.py`
+  - `python3 -m pytest tests/`
+  - `python3 tests/verify_player_grid.py`
+  - `python3 tests/check_flet_api.py`
 

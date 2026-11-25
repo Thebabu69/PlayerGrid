@@ -14,7 +14,7 @@ requirements or operating instructions.
 | [`active/RECENT_CHANGES.md`](active/RECENT_CHANGES.md) | Chronological record of changes that occurred |
 | [`active/RUNBOOK_REVIEW_AND_TESTING.md`](active/RUNBOOK_REVIEW_AND_TESTING.md) | Current proportional workflow for tests, review, and documentation |
 | [`active/DEAD_ENDS.md`](active/DEAD_ENDS.md) | Historical failure patterns and lessons; consult as a supplement |
-| [`active/PLAYERGRID_REFERENZVERGLEICH_UND_UMSETZUNGSPLAN.md`](active/PLAYERGRID_REFERENZVERGLEICH_UND_UMSETZUNGSPLAN.md) | Referenzvergleich, priorisierte Übernahmeliste und Umsetzungsprotokoll |
+| [`active/KONSOLIDIERTER_KORREKTUR_UND_UMSETZUNGSPLAN.md`](active/KONSOLIDIERTER_KORREKTUR_UND_UMSETZUNGSPLAN.md) | Konsolidierter Debugging-/Verbesserungsplan, Umsetzungsreihenfolge und Verifikationspflicht |
 
 See [`active/README.md`](active/README.md) for the local active-document index.
 
@@ -53,4 +53,6 @@ See [`active/README.md`](active/README.md) for the local active-document index.
 plans, audits, and reports. In particular,
 [`archive/20261027_documentation_cleanup/README.md`](archive/20261027_documentation_cleanup/README.md)
 records which documents were consolidated and where their current authority
-moved.
+moved. The 2026-11-25 debugging consolidation and archived reference comparison
+are recorded in
+[`archive/20261125_konsolidierung/README.md`](archive/20261125_konsolidierung/README.md).

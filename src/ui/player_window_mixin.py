@@ -840,6 +840,7 @@ class PlayerWindowMixin:
         if getattr(self, "is_minimized_paused", False):
             return
         self.is_minimized_paused = True
+        self._window_restore_in_progress = False
         if not getattr(self, "_exit_state_hook_registered", False):
             self._exit_state_hook_registered = True
             atexit.register(self._log_exit_state)
@@ -895,12 +896,15 @@ class PlayerWindowMixin:
         Output:
             None.
         """
+        if getattr(self, "_window_restore_in_progress", False):
+            return
         has_entry_pause = any(
             isinstance(entry, dict) and entry.get("minimized_paused")
             for entry in (getattr(self, "entries", None) or [])
         )
         if not getattr(self, "is_minimized_paused", False) and not has_entry_pause:
             return
+        self._window_restore_in_progress = True
         self.is_minimized_paused = False
         self._window_minimized = False
         entries = getattr(self, "entries", None) or []
@@ -1101,6 +1105,17 @@ class PlayerWindowMixin:
         # Element an removed_index entfernen. Alle nachfolgenden Einträge rücken
         # sequentiell um eine Position nach links auf und behalten ihre Identität/Quelle.
         self.entries.pop(removed_index)
+        if getattr(self, "active_player_id", None) == entry_id:
+            remaining = getattr(self, "entries", []) or []
+            if removed_index < len(remaining):
+                self.active_player_id = remaining[removed_index].get("id")
+            elif remaining:
+                self.active_player_id = remaining[-1].get("id")
+            else:
+                self.active_player_id = None
+        refresh_active = getattr(self, "_refresh_active_player_badges", None)
+        if callable(refresh_active):
+            refresh_active()
         self._sync_grid_membership()
         try:
             self.sources.remove(entry["src"])

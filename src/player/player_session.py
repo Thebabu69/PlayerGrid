@@ -82,8 +82,10 @@ class PlayerSession:
                 result = await safe_play(self.video) if callable(safe_play) else False
             else:
                 safe_pause = getattr(self.host, "_safe_video_pause", None)
-                await safe_pause(self.video) if callable(safe_pause) else None
-                result = True
+                pause_result = (
+                    await safe_pause(self.video) if callable(safe_pause) else None
+                )
+                result = pause_result is not False
             player_state["playing"] = bool(result and playing)
             if not player_state["playing"]:
                 player_state["user_paused"] = True

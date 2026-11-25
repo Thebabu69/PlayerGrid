@@ -148,7 +148,6 @@ header {
     flex-wrap: wrap;
 }
 .search-row > .field,
-.search-row > .sort-field-group,
 .search-row > .btn-apply,
 .search-row > .btn-refresh-images,
 .search-row > .advanced-filters {
@@ -157,8 +156,9 @@ header {
 .search-group {
     display: flex;
     align-items: stretch;
-    flex: 1 1 420px;
+    flex: 0 1 620px;
     min-width: 340px;
+    max-width: 620px;
     position: relative;
 }
 .search-field {
@@ -552,6 +552,7 @@ header {
     .search-group {
         flex: 1 1 100%;
         min-width: 0;
+        max-width: none;
     }
     .search-group > .search-field,
     .tag-input-container {
@@ -570,6 +571,13 @@ header {
     gap: 6px;
     min-height: 38px;
     flex-shrink: 0;
+}
+.tabs .sort-field-group {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+.tabs .sort-field-group .field select {
+    border-left: 0;
 }
 .tab-btn {
     background: transparent;
@@ -939,6 +947,7 @@ main {
     .search-group {
         flex-basis: 100%;
         min-width: 0;
+        max-width: none;
     }
     .search-group > .search-field {
         min-width: 0;

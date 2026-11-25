@@ -51,6 +51,7 @@
     const keywordsInput = document.getElementById('keywords');
     const searchSpinner = document.getElementById('search-spinner');
     const tagsInput = document.getElementById('tags');
+    const activeTagLabel = document.getElementById('active-tag-label');
     const tagAutocomplete = document.getElementById('tag-autocomplete');
     const tagModeSelect = document.getElementById('tag-mode');
     const regionSelect = document.getElementById('region-select');
@@ -405,6 +406,13 @@
         renderTagChips();
     }
 
+    function updateActiveTagLabel() {
+        if (!activeTagLabel) return;
+        activeTagLabel.textContent = currentFilters.tagMode === 'exclude'
+            ? '🚫 Ausgeschlossene Tags:'
+            : '🏷️ Aktive Tags:';
+    }
+
     async function loadConfig() {
         try {
             const resp = await fetch('/api/config');
@@ -441,6 +449,7 @@
             const lowerTags = currentFilters.tags.map(t => String(t).trim().toLowerCase());
             syncChipsFromTags(lowerTags);
             if (tagModeSelect) tagModeSelect.value = currentFilters.tagMode;
+            updateActiveTagLabel();
             if (refreshIntervalSelect) refreshIntervalSelect.value = String(currentFilters.refreshIntervalSeconds);
             if (fetchLimitSelect) fetchLimitSelect.value = String(currentFilters.fetchLimit);
         } catch (e) {
@@ -581,7 +590,7 @@
 
             const data = await resp.json();
             if (requestGeneration !== roomsRequestGeneration || currentFilters.tab !== params.get('tab')) {
-                return;
+                return false;
             }
             const fetchedRooms = data.rooms || [];
             allRooms = fetchedRooms;
@@ -595,12 +604,12 @@
             if (fetchedRooms.length === 0) {
                 showStatus('Keine Rooms mit den aktuellen Filtern gefunden.', 'info');
                 grid.innerHTML = '<p class="empty-state">Keine Rooms mit den aktuellen Filtern gefunden.</p>';
-                return;
+                return false;
             }
 
             if (similarSourceRoom) {
                 showSimilarRooms(similarSourceRoom);
-                return;
+                return true;
             }
 
             updateRoomsLoadedStatus(allRooms.length, maxQuota, hasMore);
@@ -609,17 +618,19 @@
             if (resetPage && mainContainer) {
                 mainContainer.scrollTop = 0;
             }
+            return true;
         } catch (e) {
             if (e.name === 'AbortError' || requestGeneration !== roomsRequestGeneration) {
-                return;
+                return false;
             }
             console.error('[ERROR] Roomcards laden fehlgeschlagen:', e);
             if (hasLoadedRoomsOnce) {
                 showStatus(`Roomcards konnten nicht geladen werden: ${e.message} — letzter Stand wird angezeigt.`, 'error');
-                return;
+                return false;
             }
             showStatus(`Fehler beim Laden der Rooms: ${e.message}`, 'error');
             grid.innerHTML = '<p class="error-state">Fehler beim Laden der Rooms.</p>';
+            return false;
         } finally {
             if (requestGeneration === roomsRequestGeneration) {
                 if (searchSpinner) searchSpinner.style.display = 'none';
@@ -1281,7 +1292,10 @@
             refreshTimer = null;
         }
         if (currentFilters.refreshIntervalSeconds > 0) {
-            refreshTimer = setInterval(() => loadRoomcards(true), currentFilters.refreshIntervalSeconds * 1000);
+            refreshTimer = setInterval(async () => {
+                const refreshed = await loadRoomcards(true);
+                if (refreshed) refreshThumbnailsOnly();
+            }, currentFilters.refreshIntervalSeconds * 1000);
         }
     }
 
@@ -1328,6 +1342,7 @@
         currentFilters.keywords = (keywordsInput && keywordsInput.value ? keywordsInput.value : '').trim();
         currentFilters.tags = mergeTags([...activeChipTags], freeTextTags());
         currentFilters.tagMode = tagModeSelect ? tagModeSelect.value : 'any';
+        updateActiveTagLabel();
         currentFilters.region = regionSelect ? regionSelect.value : '';
 
         saveSettingsDebounced();

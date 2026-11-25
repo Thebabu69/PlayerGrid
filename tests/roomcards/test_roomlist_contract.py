@@ -91,3 +91,50 @@ def test_clean_tag_extracts_tag_names_from_hrefs_and_urls():
     assert clean_tag("tag:milf") == "milf"
     assert clean_tag("https://site.com/?tag=cosplay") == "cosplay"
 
+
+def test_exclude_mode_removes_every_room_with_a_selected_tag():
+    from src.roomcards.roomlist_client import filter_rooms_by_hashtags
+
+    rooms = [
+        {"username": "keep", "tags": ["music", "blonde"]},
+        {"username": "blocked-one", "tags": ["latina", "music"]},
+        {"username": "blocked-two", "tags": ["latina"]},
+        {"username": "untagged", "tags": []},
+    ]
+
+    filtered = filter_rooms_by_hashtags(
+        rooms,
+        ["latina", "asian"],
+        tag_match_mode="exclude",
+    )
+
+    assert [room["username"] for room in filtered] == ["keep", "untagged"]
+
+
+def test_exclude_mode_does_not_send_selected_hashtags_upstream(monkeypatch):
+    from src.roomcards import roomlist_client
+
+    captured = {}
+    rooms = [
+        {"username": "keep", "tags": ["music"]},
+        {"username": "excluded", "tags": ["latina"]},
+    ]
+
+    def fake_fetch(parsed, **kwargs):
+        captured["hashtags"] = list(parsed.filters.hashtags)
+        captured["tag_match_mode"] = parsed.filters.tag_match_mode
+        return {"rooms": rooms, "has_more": False, "total_count": len(rooms)}
+
+    monkeypatch.setattr(roomlist_client, "fetch_all_roomlist_results", fake_fetch)
+
+    client = roomlist_client.RoomlistClient()
+    filtered = client.fetch_rooms(
+        tags=["latina", "asian"],
+        tag_match_mode="exclude",
+        limit=90,
+    )
+
+    assert captured["hashtags"] == []
+    assert captured["tag_match_mode"] == "exclude"
+    assert [room["username"] for room in filtered] == ["keep"]
+

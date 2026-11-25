@@ -90,6 +90,8 @@ class PlayerStateMixin:
                 fields.setdefault("source_type", source_type)
             if entry.get("session_id"):
                 fields.setdefault("session_id", entry.get("session_id"))
+            if entry.get("run_id"):
+                fields.setdefault("run_id", entry.get("run_id"))
         try:
             append_runtime_log("player", event, **fields)
         except Exception:
@@ -566,10 +568,10 @@ class PlayerStateMixin:
             Was passiert:
                 1. Prüfung / Validierung: Prüft die Methoden get_current_position bzw. get_position am Video-Control.
                 2. Kernverarbeitung / Logik: Führt den Aufruf ggf. asynchron mit einem Timeout von 0.2 s aus.
-                3. Abschluss / Rückgabe / Fehlerbehandlung: Liefert die ermittelte Position oder bei Fehlern den bisherigen Zustandswert.
+                3. Abschluss / Rückgabe / Fehlerbehandlung: Liefert eine gemessene Position oder None, wenn keine valide Messung vorliegt.
 
             Output:
-                Any: Wiedergabeposition oder bisherige position_ms.
+                Any | None: Gemessene Wiedergabeposition oder None bei nicht verfügbarer Messung.
             """
             try:
                 get_pos = getattr(video, "get_current_position", None) or getattr(video, "get_position", None)
@@ -581,12 +583,24 @@ class PlayerStateMixin:
                         if inspect.isawaitable(res):
                             res = await asyncio.wait_for(res, timeout=0.18)
                     return res
-            except asyncio.TimeoutError:
+            except (asyncio.TimeoutError, TimeoutError):
                 entry["_snapshot_blocked_until"] = time.monotonic() + 5.0
-                return player_state.get("position_ms")
-            except Exception:
-                pass
-            return player_state.get("position_ms")
+                self._log_player_event(
+                    "snapshot_position_timeout",
+                    entry,
+                    timeout_seconds=0.18,
+                )
+                return None
+            except Exception as exc:
+                entry["_snapshot_blocked_until"] = time.monotonic() + 5.0
+                self._log_player_event(
+                    "snapshot_position_query_failed",
+                    entry,
+                    error_type=type(exc).__name__,
+                    error=str(exc),
+                )
+                return None
+            return None
 
         async def _query_dur():
             """Fragt die Gesamtlaufzeit des Mediums mit Timeout und Dateisystem-Fallback ab.
@@ -630,7 +644,7 @@ class PlayerStateMixin:
                         dur_ms = self._coerce_position_ms(res)
                         if dur_ms > 0:
                             probed_dur = dur_ms
-            except asyncio.TimeoutError:
+            except (asyncio.TimeoutError, TimeoutError):
                 entry["_snapshot_blocked_until"] = time.monotonic() + 5.0
             except Exception:
                 pass
@@ -684,7 +698,7 @@ class PlayerStateMixin:
                         if inspect.isawaitable(res):
                             res = await asyncio.wait_for(res, timeout=0.15)
                     return bool(res)
-            except asyncio.TimeoutError:
+            except (asyncio.TimeoutError, TimeoutError):
                 entry["_snapshot_blocked_until"] = time.monotonic() + 5.0
             except Exception:
                 pass
@@ -693,9 +707,22 @@ class PlayerStateMixin:
                 return True
             return None
 
-        pos_res, dur_val, is_playing_res = await asyncio.gather(
-            _query_pos(), _query_dur(), _query_is_playing()
-        )
+        try:
+            pos_res, dur_val, is_playing_res = await asyncio.wait_for(
+                asyncio.gather(
+                    _query_pos(), _query_dur(), _query_is_playing()
+                ),
+                timeout=0.2,
+            )
+        except (asyncio.TimeoutError, TimeoutError):
+            entry["_snapshot_blocked_until"] = time.monotonic() + 5.0
+            self._log_player_event(
+                "snapshot_player_timeout",
+                entry,
+                position_ms=previous_position,
+                timeout_seconds=0.2,
+            )
+            return
 
         current_position_ms = previous_position
         # The queries above are awaited concurrently.  A seek can therefore
@@ -735,13 +762,18 @@ class PlayerStateMixin:
         if hasattr(self, "_update_player_card_progress_ui"):
             try:
                 self._update_player_card_progress_ui(entry)
-            except asyncio.TimeoutError:
+            except (asyncio.TimeoutError, TimeoutError):
                 entry["_snapshot_blocked_until"] = time.monotonic() + 5.0
             except Exception:
                 pass
 
         if player_state.get("user_paused") is True:
             player_state["playing"] = False
+            return
+
+        if pos_res is None:
+            if is_playing_res is not None:
+                player_state["playing"] = bool(is_playing_res)
             return
 
         is_playing = bool(is_playing_res) if is_playing_res is not None else False
@@ -965,7 +997,7 @@ class PlayerStateMixin:
             )
             return False
 
-    async def _safe_video_pause(self, video: Any, timeout: float = 3.0) -> None:
+    async def _safe_video_pause(self, video: Any, timeout: float = 3.0) -> bool:
         """Führt video.pause() sicher aus und fängt Timeouts sowie Bridge-Fehler ab.
 
         Input:
@@ -975,17 +1007,18 @@ class PlayerStateMixin:
         Was passiert:
             1. Prüfung / Validierung: Prüft, ob video definiert ist und eine 'pause'-Methode besitzt.
             2. Kernverarbeitung / Logik: Ruft pause() auf und wartet bei Coroutinen mit dem definierten Timeout.
-            3. Abschluss / Fehlerbehandlung: Protokolliert Timeouts und Bridge-Fehler mit Player-Zuordnung.
+            3. Abschluss / Fehlerbehandlung: Protokolliert Timeouts und Bridge-Fehler mit Player-Zuordnung und meldet den Erfolg.
 
         Output:
-            None: Keine Rückgabe.
+            bool: True bei erfolgreichem Pause-Aufruf, sonst False.
         """
         if video is None or not hasattr(video, "pause"):
-            return
+            return False
         try:
             res = video.pause()
             if asyncio.iscoroutine(res) or inspect.isawaitable(res):
-                await asyncio.wait_for(res, timeout=timeout)
+                res = await asyncio.wait_for(res, timeout=timeout)
+            return res is not False
         except Exception as exc:
             entry = next(
                 (
@@ -1002,6 +1035,7 @@ class PlayerStateMixin:
                 error_type=type(exc).__name__,
                 error=str(exc),
             )
+            return False
 
     async def _safe_video_stop(self, video: Any) -> None:
         """Stoppt ein Video sicher ohne Null-Check-Absturz in der Flutter-Bridge und gibt Dateihandles frei.
@@ -2359,113 +2393,122 @@ class PlayerStateMixin:
         if getattr(self, "_window_minimized", False):
             return
 
-        from datetime import timedelta
+        for entry in list(getattr(self, "entries", []) or []):
+            try:
+                self._refresh_single_entry_stream_status(entry)
+            except Exception as exc:
+                append_runtime_log(
+                    "system_resilience",
+                    "stream_status_entry_refresh_failed",
+                    entry_id=entry.get("id") if isinstance(entry, dict) else None,
+                    error_type=type(exc).__name__,
+                    error=str(exc),
+                )
 
+    def _refresh_single_entry_stream_status(self, entry: dict[str, Any]) -> None:
+        """Aktualisiert den Reconnect-Status einer einzelnen Player-Kachel."""
         from src.player.player_grid import (
             PLAYER_RECONNECT_INTERVALS_SECONDS,
         )
 
-        for entry in self.entries:
-            player_state = self._ensure_entry_player_state(entry)
-            stream_status = self._ensure_entry_stream_status(entry)
-            if stream_status.get("media_type") == "image":
-                if self._set_entry_stream_status(
-                    entry,
-                    "interrupted",
-                    str(stream_status.get("reason") or "Bildmodus aktiv."),
-                ):
-                    self._refresh_player_detail_entry(entry)
-                continue
-            if stream_status.get("media_type") == "none":
-                if self._set_entry_stream_status(
-                    entry,
-                    "ended",
-                    str(stream_status.get("reason") or "Kein Medienpfad aktiv."),
-                ):
-                    self._refresh_player_detail_entry(entry)
-                continue
-            # Wenn der Stream bereits offline/beendet ist oder als unterbrochen markiert wurde,
-            # darf die lokale Puffer-Wiedergabe diesen Status nicht wieder auf 'playing' überschreiben!
-            current_state = str(stream_status.get("state") or "").strip().lower()
-            if entry.get("stream_offline") or current_state in {"ended", "offline", "private", "password", "interrupted"}:
-                stream_status["reconnect_attempts"] = 0
-                stream_status["next_reconnect_at"] = None
-                continue
-
-            if player_state.get("playing") is True:
-                stream_status["reconnect_attempts"] = 0
-                stream_status["next_reconnect_at"] = None
-                if self._set_entry_stream_status(entry, "playing", ""):
-                    self._refresh_player_detail_entry(entry)
-                continue
-
-            # Wenn der Nutzer den Player bewusst pausiert hat, kein Reconnect ausführen
-            if player_state.get("user_paused") is True:
-                stream_status["reconnect_attempts"] = 0
-                stream_status["next_reconnect_at"] = None
-                if self._set_entry_stream_status(entry, "paused", ""):
-                    self._refresh_player_detail_entry(entry)
-                continue
-
-            # Wenn für diesen Eintrag ein Download aktiv ist, steuert der Download-Prozess (dl_cb)
-            # den Reconnect eigenständig im Hintergrund. Der Player wartet auf die lokale Growing File
-            # und darf keinen parallelen Netzwerk-Reconnect starten (verhindert Playlist-Ping-Pong).
-            if self._entry_download_job(entry) is not None:
-                continue
-
-            terminal_state = self._entry_live_stream_terminal_state(entry)
-            if terminal_state is not None:
-                if self._set_entry_stream_status(
-                    entry, terminal_state[0], terminal_state[1]
-                ):
-                    self._refresh_player_detail_entry(entry)
-                continue
-
-            room_url = self._entry_room_url(entry)
-            if not room_url:
-                if self._set_entry_stream_status(entry, "paused", ""):
-                    self._refresh_player_detail_entry(entry)
-                continue
-
-            # Wenn bereits ein asynchroner Reconnect-Task für diese Karte läuft, nicht stören
-            if stream_status.get("check_running"):
-                continue
-
-            now = datetime.now()
-            next_reconnect_at = stream_status.get("next_reconnect_at")
-            reconnect_count = int(stream_status.get("reconnect_attempts") or 0)
-
-            # 1. Befindet sich der Stream in einem aktiven Reconnect-Countdown?
-            if reconnect_count > 0 and next_reconnect_at is not None:
-                if now < next_reconnect_at:
-                    secs = max(1, int((next_reconnect_at - now).total_seconds()))
-                    reason = f"Verbindung verloren. Reconnect {reconnect_count}/3 in {secs}s..."
-                    self._set_entry_stream_status(entry, "checking", reason)
-                    self._refresh_player_detail_entry(entry)
-                    continue
-
-                # Countdown abgelaufen -> Reconnect jetzt asynchron im Hintergrund starten (nicht-blockierend)
-                stream_status["next_reconnect_at"] = None
-                stream_status["check_running"] = True
-                self._set_entry_stream_status(
-                    entry,
-                    "checking",
-                    f"Verbindung wird wiederhergestellt ({reconnect_count}/3)...",
-                )
+        player_state = self._ensure_entry_player_state(entry)
+        stream_status = self._ensure_entry_stream_status(entry)
+        if stream_status.get("media_type") == "image":
+            if self._set_entry_stream_status(
+                entry,
+                "interrupted",
+                str(stream_status.get("reason") or "Bildmodus aktiv."),
+            ):
                 self._refresh_player_detail_entry(entry)
-                self._dispatch_stream_reconnect_task(entry, room_url, reconnect_count)
-                continue
+            return
+        if stream_status.get("media_type") == "none":
+            if self._set_entry_stream_status(
+                entry,
+                "ended",
+                str(stream_status.get("reason") or "Kein Medienpfad aktiv."),
+            ):
+                self._refresh_player_detail_entry(entry)
+            return
+        # Wenn der Stream bereits offline/beendet ist oder als unterbrochen markiert wurde,
+        # darf die lokale Puffer-Wiedergabe diesen Status nicht wieder auf 'playing' überschreiben!
+        current_state = str(stream_status.get("state") or "").strip().lower()
+        if entry.get("stream_offline") or current_state in {"ended", "offline", "private", "password", "interrupted"}:
+            stream_status["reconnect_attempts"] = 0
+            stream_status["next_reconnect_at"] = None
+            return
 
-            # 2. Verbindungsverlust / Stall neu erkannt (reconnect_count == 0)
-            # Sofort Reconnect 1/3 (5s Countdown) anstoßen ohne synchrone Loop-Blockade
-            delay = PLAYER_RECONNECT_INTERVALS_SECONDS[0]
-            stream_status["reconnect_attempts"] = 1
-            stream_status["next_reconnect_at"] = now + timedelta(seconds=delay)
-            stream_status["checked_at"] = now
+        if player_state.get("playing") is True:
+            stream_status["reconnect_attempts"] = 0
+            stream_status["next_reconnect_at"] = None
+            if self._set_entry_stream_status(entry, "playing", ""):
+                self._refresh_player_detail_entry(entry)
+            return
+
+        # Wenn der Nutzer den Player bewusst pausiert hat, kein Reconnect ausführen
+        if player_state.get("user_paused") is True:
+            stream_status["reconnect_attempts"] = 0
+            stream_status["next_reconnect_at"] = None
+            if self._set_entry_stream_status(entry, "paused", ""):
+                self._refresh_player_detail_entry(entry)
+            return
+
+        # Wenn für diesen Eintrag ein Download aktiv ist, steuert der Download-Prozess (dl_cb)
+        # den Reconnect eigenständig im Hintergrund. Der Player wartet auf die lokale Growing File
+        # und darf keinen parallelen Netzwerk-Reconnect starten (verhindert Playlist-Ping-Pong).
+        if self._entry_download_job(entry) is not None:
+            return
+
+        terminal_state = self._entry_live_stream_terminal_state(entry)
+        if terminal_state is not None:
+            if self._set_entry_stream_status(entry, terminal_state[0], terminal_state[1]):
+                self._refresh_player_detail_entry(entry)
+            return
+
+        room_url = self._entry_room_url(entry)
+        if not room_url:
+            if self._set_entry_stream_status(entry, "paused", ""):
+                self._refresh_player_detail_entry(entry)
+            return
+
+        # Wenn bereits ein asynchroner Reconnect-Task für diese Karte läuft, nicht stören
+        if stream_status.get("check_running"):
+            return
+
+        now = datetime.now()
+        next_reconnect_at = stream_status.get("next_reconnect_at")
+        reconnect_count = int(stream_status.get("reconnect_attempts") or 0)
+
+        # 1. Befindet sich der Stream in einem aktiven Reconnect-Countdown?
+        if reconnect_count > 0 and next_reconnect_at is not None:
+            if now < next_reconnect_at:
+                secs = max(1, int((next_reconnect_at - now).total_seconds()))
+                reason = f"Verbindung verloren. Reconnect {reconnect_count}/3 in {secs}s..."
+                self._set_entry_stream_status(entry, "checking", reason)
+                self._refresh_player_detail_entry(entry)
+                return
+
+            # Countdown abgelaufen -> Reconnect jetzt asynchron im Hintergrund starten (nicht-blockierend)
+            stream_status["next_reconnect_at"] = None
+            stream_status["check_running"] = True
             self._set_entry_stream_status(
-                entry, "checking", f"Verbindung verloren. Reconnect 1/3 in {delay}s..."
+                entry,
+                "checking",
+                f"Verbindung wird wiederhergestellt ({reconnect_count}/3)...",
             )
             self._refresh_player_detail_entry(entry)
+            self._dispatch_stream_reconnect_task(entry, room_url, reconnect_count)
+            return
+
+        # 2. Verbindungsverlust / Stall neu erkannt (reconnect_count == 0)
+        # Sofort Reconnect 1/3 (5s Countdown) anstoßen ohne synchrone Loop-Blockade
+        delay = PLAYER_RECONNECT_INTERVALS_SECONDS[0]
+        stream_status["reconnect_attempts"] = 1
+        stream_status["next_reconnect_at"] = now + timedelta(seconds=delay)
+        stream_status["checked_at"] = now
+        self._set_entry_stream_status(
+            entry, "checking", f"Verbindung verloren. Reconnect 1/3 in {delay}s..."
+        )
+        self._refresh_player_detail_entry(entry)
 
     def _terminate_process_tree(
         self, proc: subprocess.Popen, graceful_timeout: float = 1.0

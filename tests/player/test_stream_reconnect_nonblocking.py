@@ -339,6 +339,44 @@ def test_refresh_entry_stream_statuses_preserves_terminal_state():
     assert entry["stream_status"]["state"] == "offline"
 
 
+def test_refresh_entry_stream_statuses_logs_entry_failure_and_continues(monkeypatch):
+    app = DummyPlayerApp()
+    malformed_entry = {"id": 41, "malformed": True}
+    valid_entry = {
+        "id": 42,
+        "player_state": {"playing": True},
+        "stream_status": {"state": "checking", "reconnect_attempts": 0},
+    }
+    app.entries = [malformed_entry, valid_entry]
+    processed_entry_ids = []
+    append_runtime_log = MagicMock()
+    monkeypatch.setattr(
+        "src.player.player_state_mixin.append_runtime_log", append_runtime_log
+    )
+    refresh_single_entry = app._refresh_single_entry_stream_status
+
+    def refresh_entry(entry):
+        processed_entry_ids.append(entry["id"])
+        if entry.get("malformed"):
+            raise RuntimeError("malformed player state")
+        refresh_single_entry(entry)
+
+    monkeypatch.setattr(app, "_refresh_single_entry_stream_status", refresh_entry)
+    app._refresh_player_detail_entry = MagicMock()
+
+    asyncio.run(app._refresh_entry_stream_statuses())
+
+    append_runtime_log.assert_called_once_with(
+        "system_resilience",
+        "stream_status_entry_refresh_failed",
+        entry_id=41,
+        error_type="RuntimeError",
+        error="malformed player state",
+    )
+    assert processed_entry_ids == [41, 42]
+    assert valid_entry["stream_status"]["state"] == "playing"
+
+
 def test_snapshot_skips_ipc_for_ended_stream():
     """_snapshot_single_entry_state fragt keine IPC-Methoden an einem beendeten Player ab."""
     app = DummyPlayerApp()

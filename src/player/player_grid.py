@@ -126,11 +126,14 @@ class PlayerGridFlet(
         self.sources: list[str] = []
         self.entries: list[dict] = []
         self.next_entry_id = 1
+        self.active_player_id: int | None = None
         self.cols = self._resolve_initial_cols(initial_cols)
         self._active_dialog: ft.AlertDialog | None = None
         self._download_refresh_started = False
+        self._player_runtime_refresh_started = False
         self._download_dialog_debounce_task = None
         self._shutdown_started = False
+        self._page_session_destroyed = False
         self._roomcards_process = None
         # Runtime start keys to prevent duplicate starts (e.g. duplicate downloads)
         self._active_start_keys: set[str] = set()

@@ -18,9 +18,15 @@ In diesem Ordner befinden sich die maßgeblichen Spezifikations-, Planungs- und 
   Autoritativer Entwicklungsplan: Schritte 0 bis 12, Nachweise und noch offene externe Abnahmen.
 * **[DEAD_ENDS.md](DEAD_ENDS.md)**
   Bewahrte Fehlversuche und Schutzideen; keine Ersatzquelle für aktuelle Anforderungen.
-* **[PLAYERGRID_REFERENZVERGLEICH_UND_UMSETZUNGSPLAN.md](PLAYERGRID_REFERENZVERGLEICH_UND_UMSETZUNGSPLAN.md)**
-  Vergleich mit `Gridplayer-main/`, priorisierte Übernahmeliste, betroffene Dateien,
-  Abnahmekriterien und laufendes Umsetzungsprotokoll.
+* **[KONSOLIDIERTER_KORREKTUR_UND_UMSETZUNGSPLAN.md](KONSOLIDIERTER_KORREKTUR_UND_UMSETZUNGSPLAN.md)**
+  Konsolidierte aktive Quelle für Debugging-Befunde, notwendige Verbesserungen,
+  Umsetzungsreihenfolge, Verifikation und Abnahmelücken.
+
+Der frühere Referenzvergleich mit `Gridplayer-main/` wurde nach Übernahme der
+noch offenen Verbesserungsarbeiten ins
+[Archiv](../archive/20261125_konsolidierung/README.md) verschoben. Er ist eine
+historische Entscheidungsquelle; der konsolidierte Korrektur- und
+Umsetzungsplan ist für die verbleibenden Arbeiten maßgeblich.
 
 Themenbezogene Betriebsabläufe stehen ergänzend unter
 [Playbooks](../playbooks/README.md); sie ersetzen weder Anforderungen noch den

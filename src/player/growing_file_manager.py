@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 class GrowingFileManager:
     """Verwaltet das Auffinden, Prefetchen und Einbinden wachsender Aufnahmedateien."""
 
-    GROWING_REFRESH_INTERVAL_SECONDS = 5.0
+    GROWING_REFRESH_INTERVAL_SECONDS = 30.0
     GROWING_EOF_TOLERANCE_MS = 1500
 
     def __init__(self, host: PlayerGridFlet | Any) -> None:
@@ -38,7 +38,6 @@ class GrowingFileManager:
         if not isinstance(entry, dict) or entry.get("stream_ended"):
             return False
         entry["file_path"] = file_path
-        entry["last_playlist_refresh_size"] = int(size_bytes)
         page = getattr(self.host, "page", None)
         run_task = getattr(page, "run_task", None)
         if callable(run_task):
@@ -46,6 +45,7 @@ class GrowingFileManager:
                 run_task(
                     self.refresh_growing_file_players_async,
                     int(entry.get("id") or 0),
+                    int(size_bytes),
                 )
                 return True
             except Exception as exc:
@@ -175,30 +175,52 @@ class GrowingFileManager:
                 return True
         return False
 
-    async def refresh_growing_file_players_async(self, entry_id: int | None = None) -> None:
+    async def refresh_growing_file_players_async(
+        self, entry_id: int | None = None, size_bytes: int | None = None
+    ) -> None:
         """Lagert die Festplatten-I/O für wachsende Aufnahmedateien in einen Thread aus und aktualisiert die Player."""
         now = time.monotonic()
-        last = self.host.__dict__.get("_growing_last_refresh_at", 0.0)
-        interval = (
-            1.0 if self.has_entry_near_part_eof()
-            else getattr(self.host, "GROWING_REFRESH_INTERVAL_SECONDS", self.GROWING_REFRESH_INTERVAL_SECONDS)
-        )
-        if now - last < interval:
-            return
-        self.host._growing_last_refresh_at = now
-        try:
-            self.host._growing_prefetch_cache = (
-                await asyncio.to_thread(self.prefetch_growing_files)
-                if entry_id is None
-                else {}
+        if entry_id is None:
+            last = self.host.__dict__.get("_growing_last_refresh_at", 0.0)
+            interval = (
+                1.0
+                if self.has_entry_near_part_eof()
+                else getattr(
+                    self.host,
+                    "GROWING_REFRESH_INTERVAL_SECONDS",
+                    self.GROWING_REFRESH_INTERVAL_SECONDS,
+                )
             )
+            if now - last < interval:
+                return
+            self.host._growing_last_refresh_at = now
+        try:
+            self.host._growing_prefetch_cache = await asyncio.to_thread(
+                self.prefetch_growing_files
+            ) if entry_id is None else {}
+            self.host._growing_prefetch_sizes = {}
+            if entry_id is not None and size_bytes is not None:
+                entry_path = self._find_entry_path(entry_id)
+                if entry_path is not None:
+                    self.host._growing_prefetch_sizes[str(entry_path)] = max(
+                        0, int(size_bytes)
+                    )
         except Exception:
             self.host._growing_prefetch_cache = {}
+            self.host._growing_prefetch_sizes = {}
         try:
             self.refresh_growing_file_players(entry_id=entry_id)
         finally:
             self.host._growing_prefetch_cache = {}
             self.host._growing_prefetch_sizes = {}
+
+    def _find_entry_path(self, entry_id: int) -> Path | None:
+        """Returns the current local path for one entry without scanning files."""
+        for entry in getattr(self.host, "entries", []) or []:
+            if isinstance(entry, dict) and int(entry.get("id") or 0) == int(entry_id):
+                path = entry.get("file_path")
+                return path if isinstance(path, Path) else None
+        return None
 
     async def _confirm_growing_playback(
         self, entry: dict[str, Any], video: Any
@@ -245,6 +267,74 @@ class GrowingFileManager:
                 exc,
             )
 
+    async def _pause_frozen_frame_once(
+        self,
+        entry: dict[str, Any],
+        video: Any,
+        reconnecting: bool,
+    ) -> None:
+        """Paust eine stehende Growing-Datei einmalig am echten Dateiende."""
+        player_state = entry.setdefault("player_state", {})
+        if player_state.get("_frozen_frame_paused"):
+            return
+        player_state["_frozen_frame_paused"] = True
+
+        pause_fn = getattr(self.host, "_safe_video_pause", None)
+        paused = False
+        try:
+            if callable(pause_fn):
+                result = pause_fn(video)
+                if inspect.isawaitable(result):
+                    result = await result
+                paused = result is not False
+            else:
+                result = video.pause()
+                if inspect.isawaitable(result):
+                    await result
+                paused = True
+        except (asyncio.TimeoutError, TimeoutError, RuntimeError, AttributeError):
+            paused = False
+
+        if not paused:
+            player_state["_frozen_frame_paused"] = False
+            return
+
+        player_state["playing"] = False
+
+        status_overlay = entry.get("status_overlay")
+        status_overlay_text = entry.get("status_overlay_text")
+        overlay_text = (
+            "Verbindung unterbrochen - verbinde neu..."
+            if reconnecting
+            else "Stream beendet"
+        )
+        if status_overlay is not None:
+            status_overlay.visible = True
+            status_overlay.bgcolor = ft.Colors.with_opacity(0.72, ft.Colors.BLUE_GREY_900)
+        if status_overlay_text is not None:
+            status_overlay_text.value = overlay_text
+
+        log_event = getattr(self.host, "_log_player_event", None)
+        if callable(log_event):
+            log_event(
+                "frozen_frame_paused",
+                entry,
+                prev_pos_ms=player_state.get("previous_position_ms"),
+                curr_pos_ms=player_state.get("position_ms"),
+                delta_ms=player_state.get("frozen_delta_ms"),
+                video_reports_playing=False,
+                reconnecting=reconnecting,
+                source_type=entry.get("source_type"),
+                run_id=entry.get("run_id"),
+            )
+
+        page = getattr(self.host, "page", None)
+        if page is not None:
+            try:
+                page.update()
+            except Exception:
+                pass
+
     def refresh_growing_file_players(self, entry_id: int | None = None) -> None:
         """Aktualisiert Growing-File-Player und verbindet aktive Aufnahmen mit dem Video-Player."""
         entries = getattr(self.host, "entries", []) or []
@@ -276,6 +366,9 @@ class GrowingFileManager:
                         (j for j in list(getattr(self.host, "active_downloads", [])) if j.get("id") == active_id),
                         None
                     )
+
+            if isinstance(active_job, dict) and active_job.get("run_id"):
+                entry["run_id"] = active_job.get("run_id")
 
             if active_job is None and file_path and isinstance(file_path, Path):
                 find_job_path = getattr(self.host, "_find_download_job_for_path", None)
@@ -349,6 +442,74 @@ class GrowingFileManager:
             else:
                 player_state = entry.setdefault("player_state", {})
             is_seeking = bool(player_state.get("is_seeking", False))
+
+            bytes_grew = (
+                isinstance(last_size, int)
+                and current_size > last_size
+            )
+            if bytes_grew and player_state.get("_frozen_frame_paused"):
+                player_state["_frozen_frame_paused"] = False
+                status_overlay = entry.get("status_overlay")
+                if status_overlay is not None:
+                    status_overlay.visible = False
+            try:
+                position_ms = int(player_state.get("position_ms") or 0)
+                duration_ms = int(player_state.get("duration_ms") or 0)
+            except (TypeError, ValueError):
+                position_ms = 0
+                duration_ms = 0
+
+            proc_finished = False
+            proc = active_job.get("proc") if isinstance(active_job, dict) else None
+            if proc is not None:
+                try:
+                    proc_finished = proc.poll() is not None
+                except Exception:
+                    proc_finished = bool(
+                        isinstance(active_job, dict)
+                        and active_job.get("state") in {"finished", "error", "stopped"}
+                    )
+            job_finished = bool(
+                isinstance(active_job, dict)
+                and active_job.get("state") in {"finished", "error", "stopped"}
+            )
+            reached_media_end = (
+                duration_ms > 0
+                and position_ms >= duration_ms - 500
+            )
+            if (
+                not bool(player_state.get("_frozen_frame_paused"))
+                and reached_media_end
+                and (
+                    proc_finished
+                    or job_finished
+                    or (not bytes_grew and last_size is not None)
+                )
+            ):
+                previous_position = int(
+                    player_state.get("previous_position_ms")
+                    or position_ms
+                )
+                player_state["previous_position_ms"] = position_ms
+                player_state["frozen_delta_ms"] = position_ms - previous_position
+                stream_status = entry.setdefault("stream_status", {})
+                stream_state = str(stream_status.get("state") or "").lower()
+                reconnecting = bool(
+                    stream_status.get("check_running")
+                    or stream_status.get("next_reconnect_at") is not None
+                    or stream_state in {"checking", "reconnecting"}
+                )
+                run_task = getattr(getattr(self.host, "page", None), "run_task", None)
+                if callable(run_task):
+                    try:
+                        run_task(
+                            self._pause_frozen_frame_once,
+                            entry,
+                            video,
+                            reconnecting,
+                        )
+                    except (RuntimeError, AttributeError, TypeError):
+                        pass
 
             # Part-Handoff: Hat die Wiedergabe das Ende von '.partN' erreicht und
             # existiert '.part(N+1)', nahtlos auf das naechste Segment umschalten.

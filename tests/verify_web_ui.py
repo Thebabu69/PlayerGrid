@@ -289,17 +289,43 @@ def _test_compact_toolbar_matches_mockup_without_hiding_filters():
     try:
         page.goto(BASE_URL, wait_until="networkidle", timeout=15000)
         assert page.locator("#apply-filters").is_visible()
+        assert page.locator("#sort-select").is_visible()
+        assert page.locator("#sort-dir-btn").is_visible()
+        assert page.locator("#tabs").evaluate(
+            "(tabs) => tabs.contains(document.querySelector('.sort-field-group'))"
+        )
+        assert page.locator("#sort-select").evaluate(
+            "(select) => select.closest('label').innerText.trim() === ''"
+        )
+        assert "Sortierung" not in page.locator(".sort-field-group").inner_text()
+        tabs_box = page.locator("#tabs").bounding_box()
+        sort_box = page.locator(".sort-field-group").bounding_box()
+        assert tabs_box and sort_box
+        assert sort_box["x"] + sort_box["width"] <= tabs_box["x"] + tabs_box["width"] + 1
+        assert sort_box["x"] > page.locator(".tab-btn").last.bounding_box()["x"]
+        assert page.locator(".search-row").evaluate(
+            "(row) => row.scrollWidth <= row.clientWidth"
+        )
         refresh_images = page.locator("#refresh-images-btn")
         assert refresh_images.is_visible()
         assert refresh_images.evaluate("button => button.closest('details') === null")
         assert page.locator(".advanced-filters summary").is_visible()
         assert page.locator("#tag-mode").is_hidden()
+        assert page.locator("#region-select").is_visible()
+        assert page.locator('label[for="region-select"]').inner_text().startswith(
+            "Region / Ethnie"
+        )
         assert refresh_images.evaluate(
             "(button) => getComputedStyle(button).color"
         ) == "rgb(248, 250, 252)"
 
         page.locator(".advanced-filters summary").click()
         assert page.locator("#tag-mode").is_visible()
+        assert page.locator("#tag-mode option[value='exclude']").count() == 1
+        assert "Diese Tags ausschließen" in page.locator("#tag-mode").inner_text()
+        assert page.locator('label[for="tag-mode"]').inner_text().startswith(
+            "Tag-Modus"
+        )
         assert page.locator("#refresh-interval").is_visible()
         assert page.locator("#fetch-limit").is_visible()
         assert page.locator(".roomcard-actions").is_visible()
@@ -480,6 +506,45 @@ def _test_thumbnail_refresh_preserves_cdn_host_and_resolves_relative_images():
 _case(
     "web-ui: Bild-Refresh erhält CDN-Hosts und löst relative /riv/-Pfade auf",
     _test_thumbnail_refresh_preserves_cdn_host_and_resolves_relative_images,
+)
+
+
+def _test_auto_refresh_reloads_rooms_and_cache_busts_thumbnail():
+    _reset_state()
+    _FakeRoomlistClient.rooms_provider = staticmethod(
+        lambda: [{**_make_room("alice"), "img": "/riv/alice-auto.jpg"}]
+    )
+    page, errors = _new_page()
+    try:
+        page.goto(BASE_URL, wait_until="networkidle", timeout=15000)
+        page.locator(".advanced-filters summary").click()
+        calls_before = _FakeRoomlistClient.calls
+        page.select_option("#refresh-interval", "5")
+        page.wait_for_timeout(700)
+        src_before = page.locator(".roomcard-thumbnail").first.get_attribute("src")
+        assert src_before and "t=" not in src_before
+
+        page.wait_for_timeout(5500)
+        src_after = page.locator(".roomcard-thumbnail").first.get_attribute("src")
+        assert _FakeRoomlistClient.calls > calls_before, (
+            "Automatische Aktualisierung hat keine Raumdaten neu geladen"
+        )
+        assert src_after and "t=" in src_after, (
+            f"Automatische Aktualisierung hat das Thumbnail nicht cache-busted: {src_after!r}"
+        )
+        assert src_after != src_before
+        assert not errors, f"Konsolen-/Seitenfehler: {errors!r}"
+    finally:
+        try:
+            page.select_option("#refresh-interval", "0")
+        except Exception:
+            pass
+        page.close()
+
+
+_case(
+    "web-ui: Auto-Refresh lädt Räume neu und setzt Thumbnail-Zeitstempel",
+    _test_auto_refresh_reloads_rooms_and_cache_busts_thumbnail,
 )
 
 

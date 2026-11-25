@@ -527,6 +527,12 @@ def resolve_room_url(url: str, fh) -> tuple[str, str | None]:
     ]
 
     # Known transient error markers from yt-dlp / site responses
+    permanent_markers = [
+        "room is currently in a private show",
+        "room is offline",
+        "room offline",
+        "hidden session",
+    ]
     transient_markers = [
         "Performer is currently away",
         "temporär",
@@ -535,12 +541,21 @@ def resolve_room_url(url: str, fh) -> tuple[str, str | None]:
         "503",
         "timed out",
         "Timeout",
+        "could not resolve host",
+        "transporterror",
+        "connection reset",
+        "failed to establish a new connection",
+        "name resolution",
+        "network is unreachable",
+        "host unreachable",
+        "temporary failure in name resolution",
     ]
     max_retries = 3
-    base_backoff = 2.0
+    base_backoff = 5.0
 
     for label, extra_args in attempts:
-        for attempt in range(1, max_retries + 1):
+        for retry_index in range(max_retries + 1):
+            attempt = retry_index + 1
             proc = run_cmd_capture_no_fail([resolve_command("yt-dlp"), "-g", *extra_args, url], fh)
             if proc.returncode == 0:
                 lines = [x.strip() for x in (proc.stdout or "").splitlines() if x.strip()]
@@ -558,10 +573,18 @@ def resolve_room_url(url: str, fh) -> tuple[str, str | None]:
 
             # Non-zero returncode: inspect output for transient markers
             combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).lower()
-            is_transient = any(m.lower() in combined for m in transient_markers)
+            is_permanent = any(m.lower() in combined for m in permanent_markers)
+            is_transient = (
+                not is_permanent
+                and any(m.lower() in combined for m in transient_markers)
+            )
             log(f"Aufloesung {label} Versuch {attempt} fehlgeschlagen (Exit {proc.returncode}). Transient={is_transient}", fh)
-            if is_transient and attempt < max_retries:
-                backoff = base_backoff * (2 ** (attempt - 1))
+            if is_permanent:
+                raise RuntimeError(
+                    "Stream nicht verfügbar: Raum ist offline oder in einer privaten Show."
+                )
+            if is_transient and retry_index < max_retries:
+                backoff = base_backoff * (2 ** retry_index)
                 log(f"Transienter Fehler erkannt, warte {backoff}s und wiederhole...", fh)
                 time.sleep(backoff)
                 continue

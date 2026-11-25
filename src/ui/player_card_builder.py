@@ -643,10 +643,11 @@ class PlayerCardBuilder:
                 )
             )
 
-        # 2. Volume Slider: Breite konstant 120px, SliderTheme synchronisieren
+        # 2. Volume Slider: proportionale Breite, SliderTheme synchronisieren
         vol_slider = getattr(card, "player_volume_slider", None)
         if vol_slider is not None:
-            vol_slider.width = 120
+            vol_slider.width = max(52.0, 84.0 * scale)
+            vol_slider.height = max(18.0, 22.0 * scale)
             vol_theme = getattr(vol_slider, "theme", None)
             if vol_theme is not None and getattr(vol_theme, "slider_theme", None) is not None:
                 vol_theme.slider_theme.thumb_size = ft.Size.square(max(7.0, 9.0 * scale))
@@ -660,7 +661,13 @@ class PlayerCardBuilder:
         # 4. IconButtons: Play/Pause und Mute
         btn_size = max(18.0, 22.0 * scale)
         icon_size = max(11.0, 14.0 * scale)
-        for btn in (getattr(card, "player_play_pause_button", None), getattr(card, "player_mute_button", None)):
+        for btn in (
+            getattr(card, "player_play_pause_button", None),
+            getattr(card, "player_mute_button", None),
+            getattr(card, "player_fullscreen_button", None),
+            getattr(card, "player_live_button", None),
+            getattr(card, "player_options_button", None),
+        ):
             if btn is not None:
                 btn.width = btn_size
                 btn.height = btn_size

@@ -103,9 +103,40 @@ class PlayerSourcesMixin:
         )
         if is_hovered:
             self._hovered_entry = entry
+            self.active_player_id = entry_id
+            self._refresh_active_player_badges()
         else:
             if getattr(self, "_hovered_entry", None) == entry:
                 self._hovered_entry = None
+
+    def _refresh_active_player_badges(self) -> None:
+        """Markiert genau die aktive Kachel und entfernt vorherige Auswahlrahmen."""
+        active_id = getattr(self, "active_player_id", None)
+        changed = False
+        for other_entry in getattr(self, "entries", []) or []:
+            card = other_entry.get("card")
+            if card is None:
+                continue
+            is_active = int(other_entry.get("id") or 0) == active_id
+            try:
+                next_border = (
+                    ft.Border.all(2, "#38BDF8")
+                    if is_active and not getattr(self, "player_only_mode", False)
+                    else None
+                )
+                if getattr(card, "border", None) != next_border:
+                    card.border = next_border
+                    changed = True
+            except Exception:
+                pass
+        if changed:
+            page = getattr(self, "page", None)
+            update = getattr(page, "update", None)
+            if callable(update):
+                try:
+                    update()
+                except Exception:
+                    pass
 
         # Debounced Single-Audio-Umschaltung ("Ton folgt Mauszeiger")
         prev_audio_timer = getattr(self, "_single_audio_hover_timer", None)
@@ -326,6 +357,7 @@ class PlayerSourcesMixin:
         )
         if entry is None:
             return False
+        entry["file_path"] = file_path
         return bool(
             self._growing_file_manager.on_segment_appended(
                 entry,
@@ -768,6 +800,8 @@ class PlayerSourcesMixin:
             }
             self.sources.append(playback_src)
             self.entries.append(entry)
+            if getattr(self, "active_player_id", None) is None:
+                self.active_player_id = entry_id
             self._refresh_player_detail_entry(entry)
             try:
                 card.col = self._grid_card_col_value()
@@ -778,6 +812,9 @@ class PlayerSourcesMixin:
             except Exception:
                 pass
             self._sync_grid_membership()
+            refresh_active = getattr(self, "_refresh_active_player_badges", None)
+            if callable(refresh_active):
+                refresh_active()
             self._remember_source(display_src)
             status_before_auto_record = self.status.value
             if self._is_playback_only_source(display_src) or not getattr(self, "auto_record_enabled", True):

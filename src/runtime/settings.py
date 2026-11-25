@@ -154,7 +154,8 @@ ROOMCARD_REFRESH_INTERVAL_VALUES = {0, 5, 10, 15, 30, 60, 120}
 ROOMCARD_FETCH_LIMIT_VALUES = {0, 30, 60, 90, 120, 180, 200, 360}
 DOWNLOAD_TAB_VALUES = {"active", "kept", "deleted"} # nicht mehr ajtuell, nur noche ein tab
 LIVE_STREAM_MODE_VALUES = {"direct"}
-ROOMCARD_WEB_TAG_MODE_VALUES = {"any", "all"}
+ROOMCARD_TAG_MATCH_MODE_VALUES = {"any", "all"}
+ROOMCARD_WEB_TAG_MODE_VALUES = {"any", "all", "exclude"}
 TRUE_SETTING_VALUES = {"1", "true", "yes", "on"}
 FALSE_SETTING_VALUES = {"0", "false", "no", "off"}
 
@@ -1319,8 +1320,14 @@ def _normalize_roomcard_web_tags(value: Any) -> list[str]:
     return normalized
 
 
+def _normalize_roomcard_tag_match_mode(value: Any) -> str:
+    """Normalisiert den Tag-Filtermodus des eingebetteten Roomcards-Browsers."""
+    cleaned = str(value or "").strip().lower()
+    return cleaned if cleaned in ROOMCARD_TAG_MATCH_MODE_VALUES else "any"
+
+
 def _normalize_roomcard_web_tag_mode(value: Any) -> str:
-    """Normalisiert den Tag-Filtermodus auf 'any' oder 'all'.
+    """Normalisiert den Web-Tag-Modus auf 'any', 'all' oder 'exclude'.
 
     Input:
         value (Any): Gewünschter Filtermodus.
@@ -1331,7 +1338,7 @@ def _normalize_roomcard_web_tag_mode(value: Any) -> str:
         3. Rückgabe des Modus oder Fallback auf 'any'.
 
     Output:
-        str: Gültiger Tag-Modus ('any' oder 'all').
+        str: Gültiger Tag-Modus ('any', 'all' oder 'exclude').
     """
     cleaned = str(value or "").strip().lower()
     return cleaned if cleaned in ROOMCARD_WEB_TAG_MODE_VALUES else "any"
@@ -1402,7 +1409,7 @@ def normalize_app_settings(values: Mapping[str, Any] | None) -> dict[str, Any]:
         data["roomcard_tags"] = ",".join(str(t).strip() for t in raw_rc_tags if str(t).strip())
     else:
         data["roomcard_tags"] = str(raw_rc_tags or "").strip()
-    data["roomcard_tag_match_mode"] = _normalize_roomcard_web_tag_mode(
+    data["roomcard_tag_match_mode"] = _normalize_roomcard_tag_match_mode(
         values.get("roomcard_tag_match_mode")
     )
     data["roomcard_web_keywords"] = str(values.get("roomcard_web_keywords", "") or "").strip()

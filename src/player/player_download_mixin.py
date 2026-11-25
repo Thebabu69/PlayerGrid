@@ -242,6 +242,23 @@ class PlayerDownloadMixin:
         except Exception:
             self._download_refresh_started = False
             self._download_refresh_task = None
+            return
+
+        if not self._player_runtime_refresh_started:
+            try:
+                self._player_runtime_refresh_started = True
+                self._player_runtime_refresh_task = run_task(
+                    self._player_runtime_fallback_loop
+                )
+            except Exception as exc:
+                self._player_runtime_refresh_started = False
+                self._player_runtime_refresh_task = None
+                append_runtime_log(
+                    "system_resilience",
+                    "player_runtime_refresh_dispatch_failed",
+                    error_type=type(exc).__name__,
+                    error=str(exc),
+                )
 
     def _consume_pending_player_links(self):
         """Konsumiert externe Player-Links aus der IPC-Ablage und fügt sie dem Grid hinzu.
@@ -373,8 +390,11 @@ class PlayerDownloadMixin:
         last_entry_ids = entry_ids()
         while not self._shutdown_started:
             await asyncio.sleep(5)
+            if getattr(self, "_page_session_destroyed", False):
+                return "session_destroyed"
             page = getattr(self, "page", None)
             if page is None or bool(getattr(page, "is_closed", False)) or bool(getattr(page, "closed", False)):
+                self._page_session_destroyed = True
                 return "session_destroyed"
             cycle_started = time.monotonic()
             refresh_stage = "consume_pending_player_links"
@@ -461,92 +481,6 @@ class PlayerDownloadMixin:
                         error=str(exc),
                     )
 
-                # Native video events are not sufficient to distinguish a
-                # stream that still drains its local buffer from one whose
-                # decoder has reached the final frame after a connection
-                # loss.  Keep the observation path bounded: the snapshot
-                # methods have their own per-control timeouts and the outer
-                # guard prevents one broken bridge from delaying the UI loop.
-                entries = getattr(self, "entries", []) or []
-                has_runtime_candidates = any(
-                    isinstance(entry, dict) and not entry.get("stream_ended")
-                    for entry in entries
-                )
-                if has_runtime_candidates:
-                    start_stage("snapshot_player_runtime_states")
-                    try:
-                        await asyncio.wait_for(
-                            self._snapshot_player_runtime_states(),
-                            timeout=1.0,
-                        )
-                    except asyncio.TimeoutError:
-                        append_runtime_log(
-                            "system_resilience",
-                            "player_runtime_snapshot_timeout",
-                            timeout_seconds=1.0,
-                        )
-                    except Exception as exc:
-                        append_runtime_log(
-                            "system_resilience",
-                            "player_runtime_snapshot_failed",
-                            error=str(exc),
-                        )
-
-                    # Consume the freshly captured state only after the
-                    # snapshot.  This schedules reconnect work through the
-                    # existing async manager; it never resolves a stream in
-                    # this refresh cycle.
-                    start_stage("refresh_entry_stream_statuses")
-                    try:
-                        await asyncio.wait_for(
-                            self._refresh_entry_stream_statuses(),
-                            timeout=1.0,
-                        )
-                    except asyncio.TimeoutError:
-                        append_runtime_log(
-                            "system_resilience",
-                            "stream_status_refresh_timeout",
-                            timeout_seconds=1.0,
-                        )
-                    except Exception as exc:
-                        append_runtime_log(
-                            "system_resilience",
-                            "stream_status_refresh_failed",
-                            error=str(exc),
-                        )
-
-                # Growing recordings still need a bounded handoff check.  The
-                # segment callback is not emitted by every recorder backend;
-                # removing this fallback leaves the player on the initial live
-                # URL/empty buffer and produces a running clock without a
-                # decoded frame.  Keep it targeted and time-bounded.
-                has_growing_candidates = has_active_dl or any(
-                    bool(e.get("is_live_cache"))
-                    or bool(e.get("pending_recording_job"))
-                    or bool(e.get("stream_offline"))
-                    for e in entries
-                    if isinstance(e, dict)
-                )
-                if has_growing_candidates:
-                    start_stage("refresh_growing_file_players")
-                    try:
-                        await asyncio.wait_for(
-                            self._refresh_growing_file_players_async(),
-                            timeout=1.0,
-                        )
-                    except asyncio.TimeoutError:
-                        append_runtime_log(
-                            "system_resilience",
-                            "growing_refresh_timeout",
-                            timeout_seconds=1.0,
-                        )
-                    except Exception as exc:
-                        append_runtime_log(
-                            "system_resilience",
-                            "refresh_growing_file_players_async_failed",
-                            error=str(exc),
-                        )
-
                 # UI-Aktualisierung: page.update() nur bei strukturellen Kachel- oder Link-Änderungen.
                 # Laufende Downloads aktualisieren nur ihre eigenen Controls via refresh_downloads(update_page=False).
                 start_stage("build_state_signature")
@@ -595,6 +529,7 @@ class PlayerDownloadMixin:
                 }
                 log_event = getattr(self, "_log_player_event", None)
                 if "destroyed session" in str(e).lower():
+                    self._page_session_destroyed = True
                     if callable(log_event):
                         log_event(
                             "download_refresh_session_destroyed",
@@ -642,6 +577,144 @@ class PlayerDownloadMixin:
                             ],
                         )
         return "shutdown"
+
+    async def _player_runtime_fallback_loop(self) -> None:
+        """Führt begrenzte Runtime- und Growing-Prüfungen getrennt vom IPC-Refresh aus."""
+        reason = "shutdown"
+        try:
+            while (
+                not self._shutdown_started
+                and not getattr(self, "_page_session_destroyed", False)
+            ):
+                await asyncio.sleep(5)
+                page = getattr(self, "page", None)
+                if (
+                    page is None
+                    or bool(getattr(page, "is_closed", False))
+                    or bool(getattr(page, "closed", False))
+                ):
+                    reason = "session_destroyed"
+                    self._page_session_destroyed = True
+                    return
+
+                entries = getattr(self, "entries", []) or []
+                download_lock = getattr(self, "_download_state_lock", None)
+                if download_lock is None:
+                    has_active_downloads = bool(
+                        getattr(self, "active_downloads", [])
+                    )
+                else:
+                    with download_lock:
+                        has_active_downloads = bool(
+                            getattr(self, "active_downloads", [])
+                        )
+                has_runtime_candidates = any(
+                    isinstance(entry, dict) and not entry.get("stream_ended")
+                    for entry in entries
+                )
+                if has_runtime_candidates:
+                    try:
+                        await asyncio.wait_for(
+                            self._snapshot_player_runtime_states(),
+                            timeout=0.25,
+                        )
+                    except (asyncio.TimeoutError, TimeoutError):
+                        append_runtime_log(
+                            "system_resilience",
+                            "player_runtime_snapshot_timeout",
+                            timeout_seconds=0.25,
+                        )
+                    except RuntimeError as exc:
+                        if "destroyed session" in str(exc).lower():
+                            reason = "session_destroyed"
+                            self._page_session_destroyed = True
+                            return
+                        append_runtime_log(
+                            "system_resilience",
+                            "player_runtime_snapshot_failed",
+                            error=str(exc),
+                        )
+                    except Exception as exc:
+                        append_runtime_log(
+                            "system_resilience",
+                            "player_runtime_snapshot_failed",
+                            error=str(exc),
+                        )
+
+                    try:
+                        await asyncio.wait_for(
+                            self._refresh_entry_stream_statuses(),
+                            timeout=0.25,
+                        )
+                    except (asyncio.TimeoutError, TimeoutError):
+                        append_runtime_log(
+                            "system_resilience",
+                            "stream_status_refresh_timeout",
+                            timeout_seconds=0.25,
+                        )
+                    except RuntimeError as exc:
+                        if "destroyed session" in str(exc).lower():
+                            reason = "session_destroyed"
+                            self._page_session_destroyed = True
+                            return
+                        append_runtime_log(
+                            "system_resilience",
+                            "stream_status_refresh_failed",
+                            error=str(exc),
+                        )
+                    except Exception as exc:
+                        append_runtime_log(
+                            "system_resilience",
+                            "stream_status_refresh_failed",
+                            error=str(exc),
+                        )
+
+                has_growing_candidates = has_active_downloads or any(
+                    isinstance(entry, dict)
+                    and (
+                        bool(entry.get("is_live_cache"))
+                        or bool(entry.get("pending_recording_job"))
+                        or bool(entry.get("stream_offline"))
+                    )
+                    for entry in entries
+                )
+                if has_growing_candidates:
+                    try:
+                        await asyncio.wait_for(
+                            self._refresh_growing_file_players_async(),
+                            timeout=0.25,
+                        )
+                    except (asyncio.TimeoutError, TimeoutError):
+                        append_runtime_log(
+                            "system_resilience",
+                            "growing_refresh_timeout",
+                            timeout_seconds=0.25,
+                        )
+                    except RuntimeError as exc:
+                        if "destroyed session" in str(exc).lower():
+                            reason = "session_destroyed"
+                            self._page_session_destroyed = True
+                            return
+                        append_runtime_log(
+                            "system_resilience",
+                            "refresh_growing_file_players_async_failed",
+                            error=str(exc),
+                        )
+                    except Exception as exc:
+                        append_runtime_log(
+                            "system_resilience",
+                            "refresh_growing_file_players_async_failed",
+                            error=str(exc),
+                        )
+        except asyncio.CancelledError:
+            reason = "cancelled"
+            raise
+        finally:
+            append_runtime_log(
+                "system_resilience",
+                "player_runtime_fallback_stopped",
+                reason=reason,
+            )
 
     def _on_download_process_terminated(self, download_id: int, returncode: int) -> None:
         """Verarbeitet ein Prozessende direkt, statt auf den naechsten Poll-Zyklus zu warten."""

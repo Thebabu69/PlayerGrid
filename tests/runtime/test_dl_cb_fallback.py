@@ -8,8 +8,12 @@ import pytest
 from src.runtime import dl_cb
 
 
-def _completed(returncode: int, stdout: str = "") -> subprocess.CompletedProcess:
-    return subprocess.CompletedProcess(args=[], returncode=returncode, stdout=stdout)
+def _completed(
+    returncode: int, stdout: str = "", stderr: str = ""
+) -> subprocess.CompletedProcess:
+    return subprocess.CompletedProcess(
+        args=[], returncode=returncode, stdout=stdout, stderr=stderr
+    )
 
 
 @pytest.fixture
@@ -77,6 +81,61 @@ def test_resolve_room_url_all_formats_fail(monkeypatch, errors_log):
     with pytest.raises(RuntimeError, match="1080p und 2K"):
         dl_cb.resolve_room_url("https://chaturbate.com/testroom/", io.StringIO())
     assert not errors_log.exists()
+
+
+def test_resolve_room_url_retries_transient_errors_with_exponential_backoff(monkeypatch):
+    calls = []
+    sleeps = []
+
+    def fake_run(cmd, fh, cwd=None):
+        calls.append(cmd)
+        if len(calls) <= 3:
+            return _completed(1, stderr="503 Service Unavailable")
+        return _completed(0, "https://example.com/chunklist_0_video_x.m3u8\n")
+
+    monkeypatch.setattr(dl_cb, "run_cmd_capture_no_fail", fake_run)
+    monkeypatch.setattr(dl_cb, "resolve_command", lambda name: name)
+    monkeypatch.setattr(dl_cb.time, "sleep", sleeps.append)
+
+    video, audio = dl_cb.resolve_room_url(
+        "https://chaturbate.com/testroom/", io.StringIO()
+    )
+
+    assert video == "https://example.com/chunklist_0_video_x.m3u8"
+    assert audio is None
+    assert len(calls) == 4
+    assert [cmd[cmd.index("-f") + 1] for cmd in calls] == [
+        "bestvideo[width=2560][height=1440]+bestaudio/best[width=2560][height=1440]"
+    ] * 4
+    assert sleeps == [5.0, 10.0, 20.0]
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["room is offline", "room is currently in a private show"],
+)
+def test_resolve_room_url_permanent_errors_stop_without_retry_or_fallback(
+    monkeypatch, message
+):
+    calls = []
+    sleeps = []
+
+    def fake_run(cmd, fh, cwd=None):
+        calls.append(cmd)
+        return _completed(1, stderr=message)
+
+    monkeypatch.setattr(dl_cb, "run_cmd_capture_no_fail", fake_run)
+    monkeypatch.setattr(dl_cb, "resolve_command", lambda name: name)
+    monkeypatch.setattr(dl_cb.time, "sleep", sleeps.append)
+
+    with pytest.raises(RuntimeError, match="Stream nicht verfügbar"):
+        dl_cb.resolve_room_url("https://chaturbate.com/testroom/", io.StringIO())
+
+    assert len(calls) == 1
+    assert calls[0][calls[0].index("-f") + 1] == (
+        "bestvideo[width=2560][height=1440]+bestaudio/best[width=2560][height=1440]"
+    )
+    assert sleeps == []
 
 
 def test_download_stream_retries_without_impersonation_before_format_fallback(monkeypatch, tmp_path, errors_log):

@@ -13,8 +13,29 @@ from src.runtime.core import (
     append_runtime_log,
     assign_process_to_kill_job,
     run_supervised_process,
+    runtime_log_path,
     spawn_supervised_process,
 )
+
+
+def test_playergrid_log_environment_writes_only_under_tmp_path(tmp_path, monkeypatch):
+    """PLAYERGRID_LOG_DIR directs both log-path resolution and writes into tmp_path."""
+    log_dir = tmp_path / "phase-e-runtime-logs"
+    monkeypatch.setenv("PLAYERGRID_LOG_DIR", str(log_dir))
+
+    with patch("src.runtime.core.app_path", side_effect=AssertionError("fallback app_path must not run")):
+        resolved = runtime_log_path("player flow")
+        written = append_runtime_log("player flow", "phase_e_log_test", value=42)
+
+    expected = log_dir / "player_flow.log"
+    assert resolved == expected
+    assert written == expected
+    assert resolved.parent == log_dir
+    assert resolved.is_file()
+
+    payload = json.loads(resolved.read_text(encoding="utf-8"))
+    assert payload["event"] == "phase_e_log_test"
+    assert payload["value"] == 42
 
 
 def test_spawn_supervised_process_launches_and_assigns():

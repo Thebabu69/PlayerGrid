@@ -118,3 +118,12 @@ def test_download_panel_collapsed_normalizes_text_and_boolean_values(raw_value, 
 def test_download_panel_collapsed_defaults_to_false_when_omitted():
     """Omitting the panel setting preserves the documented collapsed=False default."""
     assert normalize_app_settings({})["download_panel_collapsed"] is False
+
+
+def test_roomcard_web_tag_mode_accepts_exclude_but_embedded_mode_does_not():
+    """exclude ist ein Web-UI-Modus und darf nicht in den eingebetteten Match-Modus gelangen."""
+    web_result = normalize_app_settings({"roomcard_web_tag_mode": "exclude"})
+    embedded_result = normalize_app_settings({"roomcard_tag_match_mode": "exclude"})
+
+    assert web_result["roomcard_web_tag_mode"] == "exclude"
+    assert embedded_result["roomcard_tag_match_mode"] == "any"

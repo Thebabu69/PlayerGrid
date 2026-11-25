@@ -252,14 +252,14 @@ def _normalize_positive_int(value: str, default: int = 1) -> int:
 
 
 def _normalize_tag_match_mode(value: str | None) -> str | None:
-    """Normalisiert den Tag-Filtermodus auf 'all' (alle Tags) oder 'any' (mindestens ein Tag).
+    """Normalisiert den Tag-Filtermodus auf any, all oder exclude.
 
     Input:
-        value (str | None): Der Eingabemodus (z. B. 'all', 'and', 'alle', 'any', 'or').
+        value (str | None): Der Eingabemodus (z. B. 'all', 'any' oder 'exclude').
 
     Was passiert:
         1. Prüfung / Validierung: Bereinigt die Zeichenkette und wandelt sie in Kleinbuchstaben um; liefert None bei leerem Wert.
-        2. Kernverarbeitung / Logik / Seiteneffekte: Prüft Übereinstimmung mit UND-Varianten ('all', 'and', 'alle') -> 'all' oder ODER-Varianten ('any', 'or', etc.) -> 'any'.
+        2. Kernverarbeitung / Logik / Seiteneffekte: Prüft UND-, ODER- und Ausschlussvarianten.
         3. Abschluss / Rückgabe / Fehlerbehandlung: Gibt den normalisierten Modus oder None bei unbekanntem Format zurück.
 
     Output:
@@ -272,6 +272,8 @@ def _normalize_tag_match_mode(value: str | None) -> str | None:
         return "all"
     if cleaned in {"any", "or", "mindestens_ein", "mindestens-ein"}:
         return "any"
+    if cleaned in {"exclude", "none", "not", "ohne", "exclude_any"}:
+        return "exclude"
     return None
 
 
@@ -470,12 +472,12 @@ def room_matches_hashtags(
     Input:
         room (dict[str, Any]): Wörterbuch der Raumdaten mit 'tags'-Liste.
         hashtags (list[str]): Liste der gesuchten Hashtags.
-        tag_match_mode (str | None): 'all' für UND-Verknüpfung, 'any' oder None für ODER-Verknüpfung.
+        tag_match_mode (str | None): 'all', 'any' oder 'exclude'.
 
     Was passiert:
         1. Prüfung / Validierung: Bereinigt die Such-Hashtags via clean_tag(). Sind keine gültigen Tags vorgegeben, wird True zurückgegeben.
-        2. Kernverarbeitung / Logik / Seiteneffekte: Erstellt ein Set bereinigter Tags des Raums. Bei leeren Raum-Tags wird False zurückgegeben.
-        3. Abschluss / Rückgabe / Fehlerbehandlung: Prüft bei 'all', ob alle gesuchten Tags im Raum vorkommen (all()), sonst ob mindestens eines vorkommt (any()).
+        2. Kernverarbeitung / Logik / Seiteneffekte: Erstellt ein Set bereinigter Tags des Raums.
+        3. Abschluss / Rückgabe / Fehlerbehandlung: Prüft positive Treffer nach 'all'/'any' oder schließt Räume mit ausgewählten Tags aus.
 
     Output:
         bool: True, wenn die Tags gemäß Modus übereinstimmen; andernfalls False.
@@ -486,9 +488,12 @@ def room_matches_hashtags(
     room_tags = {
         clean_tag(tag) for tag in room.get("tags", []) if clean_tag(tag)
     }
+    mode = _normalize_tag_match_mode(tag_match_mode)
+    if mode == "exclude":
+        return not any(tag in room_tags for tag in selected)
     if not room_tags:
         return False
-    if _normalize_tag_match_mode(tag_match_mode) == "all":
+    if mode == "all":
         return all(tag in room_tags for tag in selected)
     return any(tag in room_tags for tag in selected)
 
@@ -503,7 +508,7 @@ def filter_rooms_by_hashtags(
     Input:
         rooms (list[dict[str, Any]]): Liste von Raum-Wörterbüchern.
         hashtags (list[str]): Gesuchte Hashtags.
-        tag_match_mode (str | None): Filtermodus ('all' oder 'any').
+        tag_match_mode (str | None): Filtermodus ('all', 'any' oder 'exclude').
 
     Was passiert:
         1. Prüfung / Validierung: Iteriert über die übergebene Raumliste.
@@ -847,7 +852,7 @@ class RoomlistClient:
             tags (list[str] | None): Liste von Filter-Tags.
             page (int): Abzurufende Seitennummer (Standard: 1).
             limit (int): Maximale Anzahl von Räumen (Standard: DEFAULT_LIMIT).
-            tag_match_mode (str | None): Verknüpfungsmodus für Tags ('all' für UND, 'any' für ODER).
+            tag_match_mode (str | None): Verknüpfungsmodus ('all', 'any' oder 'exclude').
             quality (str): Mindestqualität ('all', 'hd', 'fhd').
             region (str): Filter für Region oder Ethnie.
 
@@ -880,7 +885,18 @@ class RoomlistClient:
 
         needed_pages = None if limit <= 0 else max(1, (limit + MAX_LIMIT - 1) // MAX_LIMIT)
 
-        if len(cleaned_tags) > 1 and norm_mode != "all":
+        if cleaned_tags and norm_mode == "exclude":
+            # Ausschlüsse müssen clientseitig auf einer ungefilterten API-Seite erfolgen.
+            parsed.filters.hashtags = []
+            result = fetch_all_roomlist_results(
+                parsed, start_page=page, limit=limit, max_pages=needed_pages
+            )
+            self.last_has_more = bool(result.get("has_more", False))
+            self.last_total_count = result.get("total_count")
+            rooms = filter_rooms_by_hashtags(
+                result.get("rooms", []), cleaned_tags, "exclude"
+            )
+        elif len(cleaned_tags) > 1 and norm_mode != "all":
             # OR-Modus (any): Für jeden Tag gezielt bei der API anfragen und Ergebnisse vereinigen
             combined_rooms: dict[str, dict[str, Any]] = {}
             any_has_more = False

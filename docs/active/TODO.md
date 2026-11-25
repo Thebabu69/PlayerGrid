@@ -16,12 +16,11 @@ Layout-Implementierung im Klassenkörper wurde nicht gefunden.
 
 ## Referenzübernahme: laufend (2026-11-24)
 
-Der aktuelle Vergleich und die Arbeitspakete stehen in
-[`PLAYERGRID_REFERENZVERGLEICH_UND_UMSETZUNGSPLAN.md`](PLAYERGRID_REFERENZVERGLEICH_UND_UMSETZUNGSPLAN.md).
-Session-Task-Ownership und der kanonische Session-Status sind teilweise
-übernommen; Watchdog-/Reconnect-Lifecycle, Retry-Workflow und Grid-Membership
-sind abgeschlossen. Offen bleiben die nachgelagerte Controls-/Tile-Aufteilung,
-Layoutoptionen, Storage- und Diagnoseteile.
+Der historische Vergleich und das frühere Umsetzungsprotokoll liegen im
+[Dokumentationsarchiv](../archive/20261125_konsolidierung/README.md). Die noch
+offenen Referenzverbesserungen sind in Abschnitt 7.1 des
+[konsolidierten Korrektur- und Umsetzungsplans](KONSOLIDIERTER_KORREKTUR_UND_UMSETZUNGSPLAN.md#71-offene-verbesserungen-aus-dem-referenzvergleich)
+festgehalten.
 
 ---
 
@@ -149,6 +148,15 @@ Die Reihenfolge priorisiert aktuelle Verifikations- und Trust-Boundary-Blocker,
 dann Lifecycle-/Runtime-Korrektheit, anschließend Abnahmen und Wartbarkeit.
 Abhängigkeiten und Abschlusskriterien stehen im
 [Umsetzungsplan](UMSETZUNGSPLAN.md#empfohlene-umsetzungsreihenfolge).
+
+**Priorisierte Stabilisierung A–F:** Die Quellkorrekturen und fokussierten
+Regressionen für Recorder-Retry, Snapshot-/Growing-State, Restore-Debounce,
+Testlog-Isolation und getrennte Runtime-Refresh-Pfade sind eingearbeitet.
+27 fokussierte Core-/Runtime-Tests bestanden. Player-spezifische Tests und der
+Flet-API-Check bleiben wegen des fehlenden `flet`-Pakets hier unbestätigt;
+reale Flet-/Live-/Windows-Abnahmen und die anschließende Modularisierung sind
+weiterhin offen. Details und Einzelstatus stehen im
+[konsolidierten Korrektur- und Umsetzungsplan](KONSOLIDIERTER_KORREKTUR_UND_UMSETZUNGSPLAN.md).
 
 ### Aktiver Freeze-Diagnoseblocker
 

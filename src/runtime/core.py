@@ -108,14 +108,14 @@ def app_path(*parts: str) -> Path:
 
 
 def runtime_log_path(name: str) -> Path:
-    """Liefert den normalisierten Dateipfad für ein benanntes Log im Verzeichnis logs/.
+    """Liefert den normalisierten Dateipfad für ein benanntes Runtime-Log.
 
     Input:
         name (str): Name des Logfiles (z. B. 'downloads' oder 'app_flow').
 
     Was passiert:
         1. Prüfung / Validierung: Bereinigt Sonderzeichen im Namen zu Unterstrichen und setzt bei leerem Namen auf 'app_flow'.
-        2. Kernverarbeitung / Logik / Seiteneffekte: Stellt sicher, dass das Verzeichnis logs/ existiert (mkdir).
+        2. Kernverarbeitung / Logik / Seiteneffekte: Nutzt PLAYERGRID_LOG_DIR, falls gesetzt, andernfalls logs/.
         3. Abschluss / Rückgabe / Fehlerbehandlung: Erzeugt den Dateipfad mit .log-Erweiterung.
 
     Output:
@@ -126,7 +126,12 @@ def runtime_log_path(name: str) -> Path:
         for char in str(name or "").strip()
     )
     safe_name = safe_name.strip("._") or "app_flow"
-    logs_dir = app_path("logs")
+    configured_log_dir = os.environ.get("PLAYERGRID_LOG_DIR", "").strip()
+    logs_dir = (
+        Path(configured_log_dir).expanduser()
+        if configured_log_dir
+        else app_path("logs")
+    )
     logs_dir.mkdir(parents=True, exist_ok=True)
     return logs_dir / f"{safe_name}.log"
 
@@ -155,6 +160,7 @@ def append_runtime_log(name: str, event: str, **fields: object) -> Path | None:
     # against their explicit temporary file.
     if (
         os.environ.get("PYTEST_CURRENT_TEST")
+        and not os.environ.get("PLAYERGRID_LOG_DIR", "").strip()
         and getattr(runtime_log_path, "__module__", __name__) == __name__
     ):
         test_dir = app_path("logs", "tests")

@@ -246,8 +246,9 @@ class TestWindowMinimizeThrottle(unittest.TestCase):
         host.entries = [entry]
         host._log_player_event = MagicMock()
 
-        asyncio.run(PlayerStateMixin._safe_video_pause(host, video))
+        result = asyncio.run(PlayerStateMixin._safe_video_pause(host, video))
 
+        self.assertIs(result, False)
         host._log_player_event.assert_called_once_with(
             "video_pause_failed",
             entry=entry,

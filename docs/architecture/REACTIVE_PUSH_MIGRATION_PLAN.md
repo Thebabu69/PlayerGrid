@@ -1,8 +1,11 @@
 # Konzept & Migrationsplan: Umstellung von PlayerGrid auf ereignisgesteuerte Reaktivität (Push statt Pull)
 
-> **Status (Codeabgleich 2026-11-06):** Die Migration ist weiterhin teilweise
-> umgesetzt. `_download_refresh_loop()` läuft aktuell mit einem 5-Sekunden-Fallback-Takt; ein
-> Prozess-Ende-Watcher ergänzt den Polling-Pfad. Der frühere
+> **Status (aktueller Codeabgleich):** Die Migration ist teilweise umgesetzt.
+> `_download_refresh_loop()` läuft mit einem 5-Sekunden-Takt für IPC,
+> Warteschlange und UI-Fallback. Snapshot-/Statusprüfungen laufen in einem
+> getrennten, ebenfalls begrenzten Runtime-Fallback; Growing-Dateien werden
+> zusätzlich ereignisnah aktualisiert und global höchstens alle 30 Sekunden
+> geprüft (außer nahe Part-EOF). Ein Prozess-Ende-Watcher ergänzt den Pfad. Der frühere
 > `_active_dialog`-Blocker ist entfernt. Die Matrix unten trennt aktuelle
 > Implementierung von offenen Zielzuständen; die detaillierten Abschnitte
 > darunter bleiben Entwurf, soweit sie nicht ausdrücklich als umgesetzt
@@ -12,7 +15,7 @@
 | --- | --- | --- |
 | 1. Dialog vom Stream-Ende entkoppeln | `pending_recording_job` und Dialog beim Kartenabschluss sind implementiert. | Asynchronen Keep/Delete-Close-Pfad und Dispatch-Fehlerfall aus Schritt 1 des [Umsetzungsplans](../active/UMSETZUNGSPLAN.md#schritt-1) real abnehmen. |
 | 2. Nativer EOF-Handler | `on_complete` ist am Player-Control verdrahtet; Status/Overlay werden für die betroffene Karte aktualisiert. | Echte Fensterabnahme ergänzend zu den automatisierten Zustandsprüfungen. |
-| 3. Prozess-Ende-Push | Prozess-Ende-Watcher aktualisiert beendete Jobs ereignisnah. | 5-s-Fallback-Loop bleibt bestehen; Snapshot-/Growing-Refresh sind daraus entfernt. `_active_dialog`-Blocker ist kein offener Punkt mehr. |
+| 3. Prozess-Ende-Push | Prozess-Ende-Watcher aktualisiert beendete Jobs unmittelbar; Segmentereignisse dispatchen gezielt die betroffene Growing-Kachel. | Der 5-s-IPC/UI-Loop ist vom Runtime-Fallback getrennt. Snapshot-/Streamstatus-Prüfungen laufen weiterhin separat mit 250-ms-Zeitgrenze; der globale Growing-Fallback ist auf 30 s gedrosselt (1 s nahe Part-EOF). `_active_dialog`-Blocker ist kein offener Punkt mehr. |
 | 4. Logging und Trim | FFmpeg-Progress-Filterung und strukturierte Detection-Events sind vorhanden; der Trimmer kann separat gestartet werden. | Keine integrierte Keep/Delete-Option „Speichern & Trimmen“; die automatische Dialogintegration ist nicht umgesetzt. |
 
 **Reconnect bleibt davon getrennt:** Die Wiederholungen sind begrenzt
@@ -34,9 +37,14 @@ while not self._shutdown_started:
     if has_active_downloads:
         self.refresh_downloads(update_page=False)
     self._refresh_player_detail_controls()
-    # Snapshot-/Growing-Refresh laufen nicht mehr in diesem Fallback-Loop.
-    # Prozessende und neue Growing-Segmente dispatchen gezielte Ereignisse.
 ```
+
+Snapshot-/Streamstatus-Abfragen laufen separat über
+`_player_runtime_fallback_loop()` und sind jeweils auf 250 ms begrenzt.
+Growing-Segment- und Prozessendeereignisse dispatchen gezielt die betroffene
+Kachel; der globale Growing-Fallback ist gedrosselt. Die Trennung hält
+IPC-/Download-UI-Arbeit unabhängig von Player-Abfragen, entfernt diese
+Fallbacks aber nicht vollständig.
 
 ### Die Hauptprobleme des aktuellen Pull-Modells
 
@@ -101,7 +109,7 @@ Die linke Spalte dokumentiert frühere Problembeschreibungen und ist kein vollst
 | **Video-Dateiende / EOF**<br>[`player_render_mixin.py`](file:///E:/Projekte/PlayerGrid/src/ui/player_render_mixin.py) | **Kein nativer Event:**<br>Ermittelt Dateiende indirekt über `position_ms >= duration_ms - TOLERANCE` im 1-s-Takt. | **`on_completed` (Flet Video Event):**<br>Flet meldet nativ, wenn das Dateiende erreicht ist. Erst jetzt schaltet der Player auf `playing = False` und zeigt das Overlay **„STREAM BEENDET“**. |
 | **Aufnahme-Finalisierung & Dialog**<br>[`player_recording_mixin.py`](file:///E:/Projekte/PlayerGrid/src/player/player_recording_mixin.py) | **Aktueller Stand:**<br>Abgeschlossene Jobs können als `pending_recording_job` am Eintrag hinterlegt werden; Keep/Delete-Aktionen werden über die Recording- und Close-Flows verarbeitet. Ein globaler `_active_dialog`-Blocker im Refresh-Loop besteht nicht. | **Ziel dieses Entwurfs:**<br>Aufnahme-Finalisierung und UI-Dialoge weiter entkoppeln; die genaue Dialogpolitik muss an den aktuellen Produktanforderungen ausgerichtet werden. |
 | **Wachsender Dateipuffer (Growing File)**<br>[`player_sources_mixin.py`](file:///E:/Projekte/PlayerGrid/src/player/player_sources_mixin.py) | **`_refresh_growing_file_players_async()`:**<br>Macht pro Sekunde und Kachel `stat().st_size`-Abfragen auf der Festplatte, um Part-Dateien und 8-MB-Puffer zu prüfen. | **`_on_growing_buffer_ready(entry, path)`:**<br>Der Recorder meldet, sobald der Mindestpuffer (8 MB) oder ein neues Segment geschrieben ist. Nur dann wird `video.playlist` gesetzt. |
-| **Zentraler Refresh-Loop**<br>[`player_download_mixin.py`](file:///E:/Projekte/PlayerGrid/src/player/player_download_mixin.py) | **Aktueller Stand:**<br>`_download_refresh_loop()` läuft im 5-s-Fallback-Takt; der Prozess-Ende- und Growing-Segment-Watcher ergänzen die Aktualisierung, Snapshot-/Growing-Refresh laufen nicht mehr in diesem Loop. | **Ziel dieses Entwurfs:**<br>Polling weiter reduzieren und Statusänderungen soweit möglich ereignisgesteuert verarbeiten. |
+| **Zentraler Refresh-Loop**<br>[`player_download_mixin.py`](file:///E:/Projekte/PlayerGrid/src/player/player_download_mixin.py) | **Aktueller Stand:**<br>`_download_refresh_loop()` läuft im 5-s-Takt für IPC, Warteschlange und UI-Fallback. Ein separater, begrenzter Runtime-Fallback prüft Playerstatus; Growing-Segmente und Prozessende dispatchen gezielt betroffene Einträge. | **Ziel dieses Entwurfs:**<br>Polling weiter reduzieren und Statusänderungen soweit möglich ereignisgesteuert verarbeiten. |
 | **Dialog-Handling**<br>[`player_window_mixin.py`](file:///E:/Projekte/PlayerGrid/src/ui/player_window_mixin.py) | **Aktueller Stand:**<br>Der Loop enthält keinen `_active_dialog`-`continue`-Blocker mehr. | **Ziel dieses Entwurfs:**<br>Dialoge und Hintergrundarbeit entkoppelt halten; der zuvor behauptete globale Dialog-Blocker ist bereits beseitigt. |
 
 ---

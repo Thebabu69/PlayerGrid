@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roomcards</title>
-    <link rel="stylesheet" href="/static/style.css?v=20261027_4">
+    <link rel="stylesheet" href="/static/style.css?v=20261125_1">
 </head>
 <body>
     <div id="app">
@@ -29,8 +29,8 @@
                 </div>
 
                 <label class="field" for="region-select">
-                    <span class="field-label">Ethnie</span>
-                    <select id="region-select">
+                    <span class="field-label">Region / Ethnie</span>
+                    <select id="region-select" aria-label="Region / Ethnie">
                         <option value="">Alle</option>
                         <option value="asian">Asian</option>
                         <option value="ebony">Ebony</option>
@@ -38,20 +38,6 @@
                         <option value="white">White</option>
                     </select>
                 </label>
-
-                <div class="sort-field-group">
-                    <label class="field" for="sort-select">
-                        <span class="field-label">Sortierung</span>
-                        <select id="sort-select">
-                            <option value="viewers" selected>Zuschauer</option>
-                            <option value="trend">Trend / Hype</option>
-                            <option value="uptime">Gerade gestartet</option>
-                            <option value="name">Name (A–Z)</option>
-                            <option value="age">Alter</option>
-                        </select>
-                    </label>
-                    <button id="sort-dir-btn" class="btn-sort-dir" type="button" title="Sortierrichtung umkehren (Absteigend / Aufsteigend)">↓</button>
-                </div>
 
                 <button id="apply-filters" class="btn-apply" title="Filter anwenden / Neu laden (Shortcut: Enter)">⟳ Neu laden</button>
                 <button id="refresh-images-btn" class="btn-refresh-images" type="button" title="Nur Vorschaubilder aktualisieren">📷 Bilder aktualisieren</button>
@@ -61,14 +47,15 @@
                         <label class="field" for="tag-mode">
                             <span class="field-label">Tag-Modus</span>
                             <select id="tag-mode">
-                                <option value="any">or</option>
-                                <option value="all">and</option>
+                                <option value="any">ODER (mind. ein)</option>
+                                <option value="all">UND (alle)</option>
+                                <option value="exclude">Diese Tags ausschließen</option>
                             </select>
                         </label>
 
                         <label class="field" for="refresh-interval">
-                            <span class="field-label">Aktualisierung</span>
-                            <select id="refresh-interval">
+                            <span class="field-label">Intervall</span>
+                            <select id="refresh-interval" title="Lädt Raumdaten neu und aktualisiert Bildvorschauen">
                                 <option value="0">aus</option>
                                 <option value="5">5s</option>
                                 <option value="10">10s</option>
@@ -98,7 +85,7 @@
 
             <!-- Zeile für aktive Filter & Tags -->
             <div id="active-filter-bar" class="active-filter-bar" style="display: none;">
-                <span class="active-filter-label">🏷️ Aktive Tags:</span>
+                <span id="active-tag-label" class="active-filter-label">🏷️ Aktive Tags:</span>
                 <div id="active-tag-badges" class="active-tag-badges"></div>
                 <button id="btn-clear-all-tags" class="btn-clear-all-tags" type="button">Alle Filter zurücksetzen</button>
             </div>
@@ -115,6 +102,18 @@
             <button class="tab-btn" data-tab="activity" title="Derzeit im Player-Grid (Shortcut: 2)">Im Grid</button>
             <button class="tab-btn" data-tab="favorites_live" title="Favoriten Live (Shortcut: 3)">Favoriten Live</button>
             <button class="tab-btn" data-tab="favorites_offline" title="Favoriten offline (Shortcut: 4)">Favoriten offline</button>
+            <div class="sort-field-group">
+                <label class="field" for="sort-select">
+                    <select id="sort-select" aria-label="Sortieren nach" title="Sortieren nach">
+                        <option value="viewers" selected>Zuschauer</option>
+                        <option value="trend">Trend / Hype</option>
+                        <option value="uptime">Gerade gestartet</option>
+                        <option value="name">Name (A–Z)</option>
+                        <option value="age">Alter</option>
+                    </select>
+                </label>
+                <button id="sort-dir-btn" class="btn-sort-dir" type="button" title="Sortierrichtung umkehren (Absteigend / Aufsteigend)">↓</button>
+            </div>
         </div>
 
         <main id="main-scroll-container">
@@ -129,6 +128,6 @@
             </div>
         </main>
     </div>
-    <script src="/static/app.js?v=20261106_1"></script>
+    <script src="/static/app.js?v=20261125_1"></script>
 </body>
 </html>
