@@ -22,6 +22,26 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def claim_player_reconnect_task(
+    host: Any, entry_id: int, task: asyncio.Task[Any]
+) -> bool:
+    """Belegt den gemeinsamen Reconnect-Slot pro Player."""
+    tasks = host.__dict__.setdefault("_player_reconnect_tasks", {})
+    existing_task = tasks.get(entry_id)
+    if existing_task is not None and not existing_task.done():
+        return False
+    tasks[entry_id] = task
+    return True
+
+
+def release_player_reconnect_task(
+    host: Any, entry_id: int, task: asyncio.Task[Any]
+) -> None:
+    tasks = host.__dict__.get("_player_reconnect_tasks", {})
+    if tasks.get(entry_id) is task:
+        tasks.pop(entry_id, None)
+
+
 class StreamReconnectManager:
     """Verwaltet Wiederverbindungsversuche und Offline-Zustände von Video-Streams."""
 
@@ -125,6 +145,7 @@ class StreamReconnectManager:
         """Startet den Reconnect-Task asynchron im Hintergrund ohne Blockierung der Hauptschleife."""
         entry_id = int(entry.get("id") or 0)
         run_task = getattr(self.host.page, "run_task", None) if hasattr(self.host, "page") else None
+        page_dispatch_error = None
         if callable(run_task):
             try:
                 run_task(
@@ -134,15 +155,40 @@ class StreamReconnectManager:
                     reconnect_count,
                 )
                 return
-            except Exception:
-                pass
+            except Exception as exc:
+                page_dispatch_error = exc
         try:
             loop = asyncio.get_running_loop()
             loop.create_task(
                 self.async_reconnect_stream_task(entry_id, room_url, reconnect_count)
             )
-        except RuntimeError:
-            pass
+        except Exception as exc:
+            find_entry = getattr(self.host, "_find_entry", None)
+            current_entry = find_entry(entry_id) if callable(find_entry) else None
+            if current_entry is not None:
+                stream_status = current_entry.get("stream_status")
+                if isinstance(stream_status, dict):
+                    stream_status["check_running"] = False
+            append_runtime_log(
+                "system_resilience",
+                "stream_reconnect_dispatch_failed",
+                entry_id=entry_id,
+                error_type=type(exc).__name__,
+                error=str(exc),
+                page_dispatch_error=(
+                    str(page_dispatch_error) if page_dispatch_error else None
+                ),
+            )
+        else:
+            if page_dispatch_error is not None:
+                append_runtime_log(
+                    "system_resilience",
+                    "stream_reconnect_page_dispatch_failed",
+                    entry_id=entry_id,
+                    error_type=type(page_dispatch_error).__name__,
+                    error=str(page_dispatch_error),
+                    fallback="asyncio",
+                )
 
     async def async_reconnect_stream_task(
         self, entry_id: int, room_url: str, reconnect_count: int
@@ -151,22 +197,37 @@ class StreamReconnectManager:
         tasks = self.host.__dict__.setdefault("_stream_reconnect_tasks", {})
         current_task = asyncio.current_task()
         if current_task is not None:
+            if not claim_player_reconnect_task(
+                self.host, entry_id, current_task
+            ):
+                return
             tasks[entry_id] = current_task
-            find_entry = getattr(self.host, "_find_entry", None)
-            get_session = getattr(self.host, "_get_player_session", None)
-            entry = find_entry(entry_id) if callable(find_entry) else None
-            if entry is not None and callable(get_session):
-                session = get_session(entry)
-                own_task = getattr(session, "own_task", None)
-                if callable(own_task):
-                    own_task(current_task)
         try:
+            if current_task is not None:
+                find_entry = getattr(self.host, "_find_entry", None)
+                get_session = getattr(self.host, "_get_player_session", None)
+                entry = find_entry(entry_id) if callable(find_entry) else None
+                if entry is not None and callable(get_session):
+                    session = get_session(entry)
+                    own_task = getattr(session, "own_task", None)
+                    if callable(own_task):
+                        own_task(current_task)
             await self._async_reconnect_stream_task_impl(
                 entry_id, room_url, reconnect_count
             )
         finally:
             if current_task is not None and tasks.get(entry_id) is current_task:
                 tasks.pop(entry_id, None)
+            if current_task is not None:
+                release_player_reconnect_task(
+                    self.host, entry_id, current_task
+                )
+            find_entry = getattr(self.host, "_find_entry", None)
+            entry = find_entry(entry_id) if callable(find_entry) else None
+            if entry is not None:
+                stream_status = entry.get("stream_status")
+                if isinstance(stream_status, dict):
+                    stream_status["check_running"] = False
 
     async def _async_reconnect_stream_task_impl(
         self, entry_id: int, room_url: str, reconnect_count: int
@@ -214,7 +275,6 @@ class StreamReconnectManager:
         if not entry:
             return
         stream_status = self.host._ensure_entry_stream_status(entry)
-        stream_status["check_running"] = False
 
         if new_source:
             append_runtime_log(
@@ -229,6 +289,7 @@ class StreamReconnectManager:
             entry["last_playlist_refresh_size"] = None
             player_state = self.host._ensure_entry_player_state(entry)
             player_state["position_ms"] = 0
+            player_state["duration_ms"] = 0
             player_state["playing"] = False
             player_state["user_paused"] = False
 
@@ -240,6 +301,9 @@ class StreamReconnectManager:
 
                     video.autoplay = True
                     video.playlist = [fv.VideoMedia(new_source)]
+                    update_video = getattr(video, "update", None)
+                    if callable(update_video):
+                        update_video()
                     play_result = await self.host._safe_video_play(video)
                     if play_result is False:
                         raise RuntimeError("video.play() failed after reconnect")

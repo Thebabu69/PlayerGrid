@@ -14,6 +14,10 @@ import flet as ft
 import flet_video as fv
 import logging
 from src.runtime.core import append_runtime_log
+from src.player.stream_reconnect_manager import (
+    claim_player_reconnect_task,
+    release_player_reconnect_task,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -819,6 +823,8 @@ class PlayerRenderMixin:
         Output:
             None: Stößt das Neuladen an.
         """
+        if self._player_reconnect_in_progress(entry_id):
+            return
         entry = self._find_entry(entry_id)
         if entry is not None:
             session = self._get_player_session(entry)
@@ -826,6 +832,16 @@ class PlayerRenderMixin:
             if callable(request_reload) and request_reload():
                 return
         self._reconnect_player_source(entry_id, is_reload=True)
+
+    def _player_reconnect_in_progress(self, entry_id: int) -> bool:
+        entry = self._find_entry(entry_id)
+        if entry is None:
+            return False
+        stream_status = entry.get("stream_status")
+        if isinstance(stream_status, dict) and stream_status.get("check_running"):
+            return True
+        task = self.__dict__.get("_player_reconnect_tasks", {}).get(entry_id)
+        return task is not None and not task.done()
 
     def _cancel_player_reconnect_tasks(self, entry_id: int) -> None:
         """Bricht Reloads und Reconnects ab, bevor die zugehörige Kachel entfernt wird."""
@@ -849,6 +865,8 @@ class PlayerRenderMixin:
         Output:
             None: Startet den Neuverbindungsvorgang.
         """
+        if self._player_reconnect_in_progress(entry_id):
+            return
         entry = self._find_entry(entry_id)
         if entry is not None:
             entry.pop("_stream_end_event_handled", None)
@@ -884,30 +902,38 @@ class PlayerRenderMixin:
         if video is None:
             return
 
+        if self._player_reconnect_in_progress(entry_id):
+            return
         tasks = self.__dict__.setdefault("_player_source_reload_tasks", {})
         current_task = asyncio.current_task()
         existing_task = tasks.get(entry_id)
         if existing_task is not None and not existing_task.done():
             return
+        if current_task is not None and not claim_player_reconnect_task(
+            self, entry_id, current_task
+        ):
+            return
         if current_task is not None:
             tasks[entry_id] = current_task
-            get_session = getattr(self, "_get_player_session", None)
-            if callable(get_session):
-                session = get_session(entry)
-                own_task = getattr(session, "own_task", None)
-                if callable(own_task):
-                    own_task(current_task)
 
         label = entry.get("label") or "Quelle"
         action_name = "Lade neu..." if is_reload else "Verbinde neu..."
         done_name = "Player neu geladen." if is_reload else "Neu verbunden."
+        stream_status = entry.get("stream_status")
 
         try:
+            if current_task is not None:
+                get_session = getattr(self, "_get_player_session", None)
+                if callable(get_session):
+                    session = get_session(entry)
+                    own_task = getattr(session, "own_task", None)
+                    if callable(own_task):
+                        own_task(current_task)
             if hasattr(self, "status") and self.status:
                 self.status.value = f"{label}: {action_name}"
-            stream_status = entry.get("stream_status")
             if isinstance(stream_status, dict):
                 stream_status["state"] = "checking"
+                stream_status["check_running"] = True
             self._refresh_player_detail_entry(entry)
             if hasattr(self, "page") and self.page:
                 try:
@@ -943,6 +969,7 @@ class PlayerRenderMixin:
             entry["last_playlist_refresh_size"] = None
             player_state = self._ensure_entry_player_state(entry)
             player_state["position_ms"] = 0
+            player_state["duration_ms"] = 0
             player_state["playing"] = False
             player_state["stalled_since"] = None
             from datetime import datetime
@@ -985,6 +1012,10 @@ class PlayerRenderMixin:
         finally:
             if current_task is not None and tasks.get(entry_id) is current_task:
                 tasks.pop(entry_id, None)
+            if isinstance(stream_status, dict):
+                stream_status["check_running"] = False
+            if current_task is not None:
+                release_player_reconnect_task(self, entry_id, current_task)
 
     def _sync_reconnect_player_source(self, entry_id: int, is_reload: bool = False):
         """Synchroner Fallback für Reconnect/Reload (z. B. in Unit-Tests).
@@ -1002,6 +1033,8 @@ class PlayerRenderMixin:
         Output:
             None: Synchroner Neuverbindungsablauf.
         """
+        if self._player_reconnect_in_progress(entry_id):
+            return
         entry = self._find_entry(entry_id)
         if not entry:
             return
@@ -1029,6 +1062,7 @@ class PlayerRenderMixin:
         entry["last_playlist_refresh_size"] = None
         player_state = self._ensure_entry_player_state(entry)
         player_state["position_ms"] = 0
+        player_state["duration_ms"] = 0
         player_state["playing"] = False
         try:
             video.autoplay = True

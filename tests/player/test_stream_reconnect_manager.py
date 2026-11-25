@@ -73,28 +73,79 @@ def test_dispatch_stream_reconnect_task_via_page_run_task():
     assert host.page.run_task.call_args[0][1] == 1
 
 
+def test_dispatch_failure_releases_reconnect_guard():
+    host = DummyHost()
+    host.page.run_task = MagicMock(side_effect=RuntimeError("page unavailable"))
+    entry = {
+        "id": 2,
+        "stream_status": {"check_running": True},
+    }
+    host.entries.append(entry)
+    manager = StreamReconnectManager(host)
+
+    with patch("src.player.stream_reconnect_manager.append_runtime_log") as log:
+        manager.dispatch_stream_reconnect_task(
+            entry, "https://example.com/room", 1
+        )
+
+    assert entry["stream_status"]["check_running"] is False
+    log.assert_called_once()
+    assert log.call_args.args[1] == "stream_reconnect_dispatch_failed"
+
+
 def test_async_reconnect_stream_task_success():
     host = DummyHost()
     mgr = StreamReconnectManager(host)
 
-    video_mock = MagicMock()
+    events = []
+    video_mock = types.SimpleNamespace(autoplay=False, playlist=["old-playlist"])
+    video_mock.update = lambda: events.append(("update", tuple(video_mock.playlist)))
+
+    async def safe_video_play(video):
+        events.append(("play", tuple(video.playlist)))
+        return True
+
+    host._safe_video_play = safe_video_play
     entry = {
         "id": 42,
         "label": "test_cam",
         "video": video_mock,
         "src": "old_src",
         "stream_status": {},
-        "player_state": {},
+        "player_state": {
+            "position_ms": 1_234_567,
+            "duration_ms": 7_200_000,
+        },
     }
     host.entries.append(entry)
 
-    with patch("src.player.room_playback.resolve_room_playback_source", return_value="https://cdn.example/live.m3u8"):
-        asyncio.run(mgr.async_reconnect_stream_task(42, "https://example.com/test_cam", 1))
+    fresh_source = "https://cdn.example/live.m3u8"
+    fake_flet_video = types.SimpleNamespace(VideoMedia=lambda src: src)
+    with (
+        patch(
+            "src.player.room_playback.resolve_room_playback_source",
+            return_value=fresh_source,
+        ),
+        patch.dict(sys.modules, {"flet_video": fake_flet_video}),
+    ):
+        asyncio.run(
+            mgr.async_reconnect_stream_task(
+                42, "https://example.com/test_cam", 1
+            )
+        )
 
-    assert entry["src"] == "https://cdn.example/live.m3u8"
-    assert entry["playback_src"] == "https://cdn.example/live.m3u8"
+    assert entry["src"] == fresh_source
+    assert entry["playback_src"] == fresh_source
+    assert entry["player_state"]["position_ms"] == 0
+    assert entry["player_state"]["duration_ms"] == 0
+    assert video_mock.playlist == [fresh_source]
+    assert events == [
+        ("update", (fresh_source,)),
+        ("play", (fresh_source,)),
+    ]
     assert entry["stream_status"]["state"] == "playing"
     assert entry["stream_status"]["reconnect_attempts"] == 0
+    assert entry["stream_status"]["check_running"] is False
 
 
 def test_reconnect_does_not_report_playing_when_play_fails():
@@ -173,6 +224,7 @@ def test_closing_player_cancels_pending_stream_reconnect():
         assert video.autoplay is False
         assert video.playlist == []
         assert not host.__dict__.get("_stream_reconnect_tasks")
+        assert not host.__dict__.get("_player_reconnect_tasks")
 
     asyncio.run(_test())
 

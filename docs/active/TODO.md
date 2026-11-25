@@ -195,13 +195,20 @@ weiterhin offen. Details und Einzelstatus stehen im
   setzen keinen falschen `playing`-Zustand mehr und lösen keine synchrone
   Netzwerkauflösung auf dem UI-Thread aus.
 - [ ] Echte Flet-/Live-Abnahme mit korrelierter Logdatei durchführen; Roomcards-Vorschau separat mit und ohne maximaler Qualität vergleichen.
-- [ ] **Erneuter Grid-Ausfall (09.11., ca. 12:31, PID 65428):** Der Nutzer
-  beobachtete ein leeres Grid mit anschließender Reload-Schleife. Die Logs
-  zeigen 67 `video_play_failed`-Ereignisse mit `TimeoutError` und 1.361
-  `stall_started`-Ereignisse; mehrere Einträge stallten gleichzeitig. Für
-  diesen Prozess ist kein `stop_all`-/`close_window`-Ereignis belegt. Der
-  Growing-Playlist-Fehler setzt laut Code nur `playing=False` und leert das
-  Grid nicht. Ursache bleibt offen; Details in Schritt 10 des Umsetzungsplans.
+- [ ] **Grid-/Streamausfall (09.11./24.11.):** Laut Nutzer springen bei
+  Reconnects betroffener Langzeit-Streams die Positionsmarkierungen auf 0,
+  während die Gesamtdauer weiterläuft. Das passt zu den Reload-Pfaden, die
+  `position_ms` zurücksetzen, aber `duration_ms` behalten; Snapshot-Abfragen
+  hielten eine bekannte Dauer für Nicht-Growing-Quellen fest. Reconnect und
+  Reload setzen jetzt beide Werte zurück. Zusätzlich werden Player-Detail-
+  controls im Downloadzyklus nur einmal aktualisiert und konkurrierende
+  manuelle/automatische Reconnects pro Player blockiert. Regressionstests sind
+  ergänzt, aber wegen fehlender `.venv/Scripts/python.exe` noch nicht
+  ausgeführt. Die
+  Einzelplayer-Netzunterbrechung lief gepuffert ohne Freeze; die Mehrplayer-
+  Stalls und 100-s-Refreshzyklen vom 24.11. bleiben ein separater Befund.
+  Details in
+  [Schritt 10](UMSETZUNGSPLAN.md#schritt-10).
 - [x] **Diagnose-Logging erweitert (09.11.):** `video_play_failed` enthält bei
   zuordenbarem Video-Control jetzt Entry-ID, Label und Source-Typ.
   `growing_playback_start_failed` ergänzt den Playlist-Handoff um Dateiname

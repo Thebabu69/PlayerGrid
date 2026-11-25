@@ -1,10 +1,12 @@
 import asyncio
+import sys
 import threading
 import types
 from unittest.mock import MagicMock, patch
 
 from src.player import room_playback
 from src.player.player_sources_mixin import PlayerSourcesMixin
+from src.player.stream_reconnect_manager import StreamReconnectManager
 from src.ui.player_render_mixin import PlayerRenderMixin
 
 
@@ -17,7 +19,12 @@ class ReloadCloseHost(PlayerSourcesMixin, PlayerRenderMixin):
             "original_src": "https://example.com/room",
             "src": "https://example.com/room",
             "video": self.video,
-            "player_state": {"position_ms": 123, "playing": False},
+            "stream_status": {},
+            "player_state": {
+                "position_ms": 1_234_567,
+                "duration_ms": 7_200_000,
+                "playing": False,
+            },
         }
         self.entries = [self.entry]
         self.sources = [self.entry["src"]]
@@ -35,6 +42,13 @@ class ReloadCloseHost(PlayerSourcesMixin, PlayerRenderMixin):
     def _ensure_entry_player_state(self, entry):
         return entry["player_state"]
 
+    def _ensure_entry_stream_status(self, entry):
+        return entry["stream_status"]
+
+    def _set_entry_stream_status(self, entry, state, reason):
+        entry["stream_status"]["state"] = state
+        entry["stream_status"]["reason"] = reason
+
     def _get_reconnect_semaphore(self):
         return self._reconnect_semaphore
 
@@ -45,7 +59,13 @@ class ReloadCloseHost(PlayerSourcesMixin, PlayerRenderMixin):
         pass
 
     async def _safe_video_play(self, _video):
-        pass
+        return True
+
+    def _classify_room_probe_failure(self, _error):
+        return "offline", "Stream offline"
+
+    def _stop_auto_record_for_entry(self, _entry):
+        return None
 
     def _close_entry_media_gap(self, *_args):
         pass
@@ -96,8 +116,14 @@ def test_closing_player_cancels_pending_reload_without_restarting_video():
                 resolver_finished.set()
 
         host = ReloadCloseHost()
-        with patch.object(
-            room_playback, "resolve_room_playback_source", delayed_resolver
+        with (
+            patch.object(
+                room_playback, "resolve_room_playback_source", delayed_resolver
+            ),
+            patch(
+                "src.ui.player_render_mixin.fv.VideoMedia",
+                side_effect=lambda src: src,
+            ),
         ):
             reload_task = asyncio.create_task(
                 host._async_reconnect_source_task(5, is_reload=True)
@@ -124,8 +150,107 @@ def test_closing_player_cancels_pending_reload_without_restarting_video():
         assert host.video.autoplay is False
         assert host.video.playlist == []
         assert not host.__dict__.get("_player_source_reload_tasks")
+        assert not host.__dict__.get("_player_reconnect_tasks")
 
     asyncio.run(run())
+
+
+def test_manual_reload_blocks_automatic_reconnect_for_same_player():
+    async def run():
+        resolver_started = threading.Event()
+        release_resolver = threading.Event()
+        resolver_calls = []
+
+        def delayed_resolver(source):
+            resolver_calls.append(source)
+            resolver_started.set()
+            if not release_resolver.wait(2):
+                raise TimeoutError("test resolver release timed out")
+            return "https://example.com/manual.m3u8"
+
+        host = ReloadCloseHost()
+        with (
+            patch.object(
+                room_playback, "resolve_room_playback_source", delayed_resolver
+            ),
+            patch(
+                "src.ui.player_render_mixin.fv.VideoMedia",
+                side_effect=lambda src: src,
+            ),
+        ):
+            manual_task = asyncio.create_task(
+                host._async_reconnect_source_task(5, is_reload=True)
+            )
+            assert await asyncio.to_thread(resolver_started.wait, 1)
+
+            await StreamReconnectManager(host).async_reconnect_stream_task(
+                5, "https://example.com/room", 1
+            )
+            assert resolver_calls == ["https://example.com/room"]
+
+            release_resolver.set()
+            await manual_task
+
+        assert host.entry["src"] == "https://example.com/manual.m3u8"
+        assert host.entry["stream_status"]["check_running"] is False
+        assert not host.__dict__.get("_player_reconnect_tasks")
+        assert not host.__dict__.get("_player_source_reload_tasks")
+
+    asyncio.run(run())
+
+
+def test_automatic_reconnect_blocks_manual_reload_for_same_player():
+    async def run():
+        resolver_started = threading.Event()
+        release_resolver = threading.Event()
+        resolver_calls = []
+
+        def delayed_resolver(source):
+            resolver_calls.append(source)
+            resolver_started.set()
+            if not release_resolver.wait(2):
+                raise TimeoutError("test resolver release timed out")
+            return "https://example.com/automatic.m3u8"
+
+        host = ReloadCloseHost()
+        host.entry["stream_status"]["check_running"] = True
+        fake_flet_video = types.SimpleNamespace(VideoMedia=lambda src: src)
+        with (
+            patch.object(
+                room_playback, "resolve_room_playback_source", delayed_resolver
+            ),
+            patch.dict(sys.modules, {"flet_video": fake_flet_video}),
+        ):
+            automatic_task = asyncio.create_task(
+                StreamReconnectManager(host).async_reconnect_stream_task(
+                    5, "https://example.com/room", 1
+                )
+            )
+            assert await asyncio.to_thread(resolver_started.wait, 1)
+
+            await host._async_reconnect_source_task(5, is_reload=True)
+            assert resolver_calls == ["https://example.com/room"]
+
+            release_resolver.set()
+            await automatic_task
+
+        assert host.entry["src"] == "https://example.com/automatic.m3u8"
+        assert host.entry["stream_status"]["check_running"] is False
+        assert not host.__dict__.get("_player_reconnect_tasks")
+        assert not host.__dict__.get("_stream_reconnect_tasks")
+
+    asyncio.run(run())
+
+
+def test_reload_button_does_not_bypass_active_reconnect():
+    host = ReloadCloseHost()
+    session = MagicMock()
+    host._get_player_session = lambda _entry: session
+    host.entry["stream_status"]["check_running"] = True
+
+    host._reload_player_source(5)
+
+    session.request_reload.assert_not_called()
 
 
 def test_async_source_add_does_not_update_page_after_shutdown():
@@ -170,17 +295,76 @@ def test_async_source_add_does_not_update_page_after_shutdown():
     asyncio.run(run())
 
 
-def test_sync_reload_calls_play_after_replacing_playlist():
+def test_async_reload_resets_timeline_and_updates_playlist_before_play():
+    async def run():
+        host = ReloadCloseHost()
+        events = []
+        fresh_source = "https://example.com/fresh.m3u8"
+        host.video.update = lambda: events.append(
+            ("update", tuple(host.video.playlist))
+        )
+
+        async def safe_video_play(video):
+            events.append(("play", tuple(video.playlist)))
+            return True
+
+        host._safe_video_play = safe_video_play
+        with (
+            patch.object(
+                room_playback,
+                "resolve_room_playback_source",
+                return_value=fresh_source,
+            ),
+            patch(
+                "src.ui.player_render_mixin.fv.VideoMedia",
+                side_effect=lambda src: src,
+            ),
+        ):
+            await host._async_reconnect_source_task(5, is_reload=True)
+
+        assert host.entry["src"] == fresh_source
+        assert host.entry["playback_src"] == fresh_source
+        assert host.entry["player_state"]["position_ms"] == 0
+        assert host.entry["player_state"]["duration_ms"] == 0
+        assert host.video.playlist == [fresh_source]
+        assert events == [
+            ("update", (fresh_source,)),
+            ("play", (fresh_source,)),
+        ]
+
+    asyncio.run(run())
+
+
+def test_sync_reload_resets_timeline_and_updates_playlist_before_play():
     host = ReloadCloseHost()
-    host.video.play = MagicMock()
+    events = []
+    fresh_source = "https://example.com/fresh.m3u8"
+    host.video.update = lambda: events.append(
+        ("update", tuple(host.video.playlist))
+    )
+    host.video.play = MagicMock(
+        side_effect=lambda: events.append(("play", tuple(host.video.playlist)))
+    )
     with patch.object(
         room_playback,
         "resolve_room_playback_source",
-        return_value="https://example.com/fresh.m3u8",
+        return_value=fresh_source,
+    ), patch(
+        "src.ui.player_render_mixin.fv.VideoMedia",
+        side_effect=lambda src: src,
     ):
         host._sync_reconnect_player_source(5, is_reload=True)
 
     host.video.play.assert_called_once_with()
+    assert host.entry["src"] == fresh_source
+    assert host.entry["playback_src"] == fresh_source
+    assert host.entry["player_state"]["position_ms"] == 0
+    assert host.entry["player_state"]["duration_ms"] == 0
+    assert host.video.playlist == [fresh_source]
+    assert events == [
+        ("update", (fresh_source,)),
+        ("play", (fresh_source,)),
+    ]
     assert host.entry["player_state"]["playing"] is True
 
 

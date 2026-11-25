@@ -432,19 +432,79 @@ daher auf den textlichen Kriterien von FA-DL-25.
 - [x] **Unbeabsichtigtes gleichzeitiges Verschwinden von Playern (07.11.):** In der untersuchten Instanz lief PID 11428 weiter; für die beiden betroffenen Entries wurden wiederholte `snapshot_skipped_during_seek`-Ereignisse, aber kein `close_window_started`, `finish_closing` oder `stop_all` gefunden. Der Vorfall ist deshalb nicht als regulärer Grid-/Fensterabschluss belegt. Der Seek-Pfad besitzt nun einen 5-Sekunden-Watchdog, der einen nicht zurückkehrenden Flet-Seek sicher aus `is_seeking` löst und `seek_watchdog_reset` protokolliert. `stop_all`, `remove_source` und `_remove_source_after_snapshot` protokollieren zusätzlich die tatsächliche Auslösung mit Entry-Anzahl bzw. Entry-ID. Automatische Nachweise: `.\.venv\Scripts\python.exe -m pytest tests\player -q` (143 passed), `.\.venv\Scripts\python.exe -m pytest tests\test_duration_and_progress.py -q` (10 passed), `.\.venv\Scripts\python.exe tests\verify_player_grid.py` (ALL PASS), `.\.venv\Scripts\python.exe -m py_compile src\ui\player_render_mixin.py src\player\player_sources_mixin.py` und `git diff --check`.
 - [ ] **Erneuter Grid-Ausfall (09.11., ca. 12:31, PID 65428):** Der Nutzer
   meldete ein leeres Grid mit anschließender Reload-Schleife und beendete den
-  Prozess im Task-Manager. `logs\player.log` enthält für PID 65428 insgesamt
-  67 `video_play_failed`-Ereignisse (alle `TimeoutError`), 1.361
-  `stall_started`-Ereignisse und 14 `snapshot_skipped_during_seek`; mehrere
-  Live-Entries stallten gleichzeitig. Im letzten Logabschnitt stehen weiterhin
-  Entry-IDs; ein `stop_all`-/`close_window`-Ereignis ist für den Vorfall nicht
-  belegt. Die Nutzermeldung zum Growing-Playlist-Handoff passt zu einem
-  fehlgeschlagenen `play()`. Zum damaligen Vorfall protokollierte
-  `_confirm_growing_playback()` nur eine Warnung und setzte `playing=False`;
-  die Methode leert das Grid nicht.
-  Der 1-s-Refresh-/Playback-Pfad bleibt eine mögliche gemeinsame Fehlerfläche,
-  ist durch diese Logs aber nicht als Ursache bewiesen. Ursache und sichtbarer
-  Renderzustand bleiben offen; keine Live-Abnahme oder App-Neustart durch den
-  Agenten.
+  Prozess im Task-Manager. Die damalige Loganalyse dokumentierte 67
+  `video_play_failed`-Ereignisse (TimeoutError), 1.361 `stall_started` und 14
+  `snapshot_skipped_during_seek`; diese per-Player-Rohzeilen für PID 65428
+  sind in den aktuell erhaltenen `player*.log`-/`player_flow*.log`-Dateien
+  nicht mehr auffindbar und daher nicht erneut prüfbar. Die Nutzerhypothese,
+  dass die Ausfälle mit dem Ende eines Streams und einer danach
+  weiterlaufenden Live-Position/-Dauer zusammenhängen, ist mit den berichteten
+  Timeouts/Stalls plausibel, aber nicht belegt.
+  Erhaltene Gegenbelege/Confounder: `system_resilience.log` protokolliert
+  zwischen 11:57 und 12:19 vier permanente Fehler „Requested format is not
+  available“ für 1440p/1080p; die jeweiligen `dl_cb`-Logs belegen
+  Formatverfügbarkeit, nicht einen Transportabbruch. `window_event.log`
+  protokolliert eine Minimierung um 12:31:07 und keinen späteren Restore für
+  diesen Prozess. Die ältere Growing-Playlist-Analyse zeigte außerdem, dass
+  `_confirm_growing_playback()` bei fehlgeschlagenem `play()` `playing=False`
+  setzt, aber nicht selbst das Grid leert.
+  **Zusätzlicher vorhandener Logbeleg (24.11., anderer Lauf):** `logs/player.log`
+  protokolliert für PID 8152 / Entry 6 (`rousse_elodie`) von 14:27:07 bis
+  14:28:39 wiederholt `stall_started` mit unveränderter Position
+  `875183 ms`, `delta_ms: 0`; `video_reports_playing` ist dabei wiederholt
+  `true`. Ab 14:47:32 melden acht Entries gleichzeitig `delta_ms: 0`.
+  `download_refresh_slow_cycle` dauert um 14:45:45 und 14:48:05 jeweils rund
+  108–110 Sekunden, davon rund 93–94 Sekunden im Player-Snapshot. Um 14:49:03
+  folgen `Session closed`-Fehler und das Ende des Refresh-Loops. Das belegt
+  reale eingefrorene Positionswerte bei teils optimistischem Playerstatus und
+  einen stark verzögerten Refresh, aber nicht, dass der Remote-Stream genau
+  dort regulär endete. Die Logs erfassen außerdem nicht den sichtbaren
+  Gesamtdauerwert des Sliders.
+  **Nutzer-Reproduktion zu den Screenshots:** Nach 30–60 Sekunden Wiedergabe
+  wurde die Netzwerkverbindung 1–2 Minuten getrennt. Bei einem Player im
+  Fenster lief das Video ohne sichtbaren Freeze weiter, bis der Nutzer den
+  Player manuell beendete. Das ist konsistent damit, dass dieser Einzelplayer
+  die temporäre Unterbrechung über bereits empfangene/gepufferte Mediendaten
+  überbrückte; es belegt weder ein reguläres Streamende noch das Verhalten nach
+  Erschöpfung des Puffers oder bei mehreren gleichzeitigen Playern. Laut
+  Nutzer entstanden die Screenshots während dieser Netzwerkunterbrechung;
+  sie sind daher kein Freeze-nach-Streamende-Nachweis.
+  **Konkrete Nutzerbeobachtung:** Bei Freezes betrifft es meist ein oder zwei
+  Player mit besonders langer angezeigter Streamdauer. Nach Abriss und
+  Reconnect springt die Positionsmarkierung auf 0, während die Gesamtdauer
+  weiterläuft. Das passt zu einem konkreten Zustandsfehler: Im erfolgreichen
+  Remote-Reconnect (`StreamReconnectManager`) sowie in den Reload-Pfaden
+  (`PlayerRenderMixin`) wird `position_ms` auf 0 gesetzt, `duration_ms` aber
+  nicht zurückgesetzt. `_snapshot_player_runtime_states()` behält bei
+  Nicht-Growing-Quellen eine bereits bekannte positive Dauer bei, statt sie
+  neu abzufragen. Damit können Position und Dauer aus verschiedenen
+  Playlist-Zeitachsen stammen; die Fortschrittsanzeige wird inkonsistent.
+  Das ist ein starker Codebefund, aber noch keine per-Entry-Korrelation:
+  `player.log` protokolliert derzeit nicht den Dauerwert vor/nach dem Wechsel.
+  Die Screenshots `docs/active/image*.png` zeigen wechselnde Live-Zeitangaben
+  bis `12:35 / 13:10` während der vom Nutzer beschriebenen gepufferten
+  Wiedergabe; sie zeigen nicht selbst den Reconnect-Zustandswechsel.
+  **Umsetzung am 25.11.:** Remote-Reconnect und beide Player-Reload-Pfade
+  setzen jetzt `position_ms` und `duration_ms` gemeinsam zurück; der
+  StreamReconnectManager stößt außerdem das Playlist-Update vor `play()` an.
+  Der Folgeaudit hat außerdem den doppelten Player-Detail-Refresh im
+  Downloadzyklus beseitigt, automatische und manuelle Reconnect-Tasks pro
+  Player gegenseitig gesperrt; ein fehlgeschlagener Dispatch gibt die Sperre
+  frei und wird protokolliert. Der alternative Remove-Snapshot-Pfad bleibt
+  vorerst erhalten: Der vorhandene Verifier prüft seine Snapshot-/Restore-
+  Semantik, obwohl keine Produktiv-Aufrufstelle existiert. Gezielte Tests für
+  Zeitachse, Task-Rennen, Refresh-Auslassung und Dispatch-Fehler sind ergänzt.
+  Ausführung ist blockiert, weil
+  `.venv/Scripts/python.exe` in dieser Arbeitsumgebung fehlt; daher sind die
+  Änderungen noch nicht verifiziert.
+  **Nächster Schritt:** Keine erneute Einzelplayer-Netztrennung. Die gezielten
+  Regressionstests ausführen und nach erfolgreichem Lauf `position_ms` und
+  `duration_ms` im neuen Medienzeitraum bestätigen. Die Mehrplayer-Stalls und
+  100-s-Refreshzyklen vom 24.11. separat korrelieren; sie können den sichtbaren
+  Grid-Ausfall verstärken, sind aber nicht derselbe nachgewiesene
+  Zustandsfehler.
+  Reguläres Remote-Ende (`offline`/`ENDLIST`) und Minimierung bleiben getrennte
+  Faktoren.
 - [x] **Diagnose-Logging erweitert (09.11.):** `video_play_failed` wird einem
   passenden Entry zugeordnet. `growing_playback_start_failed` erfasst
   Dateinamen (ohne vollständigen Pfad), Dateigröße und Playback-/Download-

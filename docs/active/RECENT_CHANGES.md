@@ -10,6 +10,18 @@
   `dl_cb.py` und die Paneldarstellung bleiben als Arbeit offen; Produktivcode
   wurde nicht geändert.
 
+* **Reconnect-Zeitachse vereinheitlicht:** Remote-Reconnect und Player-
+  Reloads setzen Position und Dauer gemeinsam zurück; der Reconnect-Manager
+  aktualisiert die neue Playlist vor dem Play-Aufruf. Fokussierte
+  Regressionstests wurden ergänzt, konnten aber nicht ausgeführt werden, da
+  die vorgeschriebene `.venv/Scripts/python.exe` in dieser Umgebung fehlt.
+* **Doppelpfade bereinigt:** Downloadzyklen aktualisieren Player-Detailcontrols
+  nicht mehr doppelt. Manueller Reload und automatischer Reconnect teilen nun
+  eine Task-Sperre pro Player; ein fehlgeschlagener Dispatch gibt die Sperre
+  wieder frei und wird protokolliert. Der alternative Remove-Snapshot-Pfad
+  bleibt wegen seiner Regressionstest-Abdeckung erhalten. Regressionstests
+  sind ergänzt, aber wegen der fehlenden Projekt-venv noch nicht ausgeführt.
+
 ## 2026-11-24
 
 * **Referenzübernahme – Session-Ownership & Steuerung (A1 abgeschlossen):**

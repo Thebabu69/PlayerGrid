@@ -1,7 +1,10 @@
+import asyncio
 import pytest
+import threading
 import types
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import Mock
 from src.player.player_grid import PlayerGridFlet, _build_dist2_selftest_instance
 
 
@@ -115,4 +118,50 @@ def test_refresh_downloads_updates_progress_placeholders(grid_instance):
     grid_instance.refresh_downloads(update_page=False)
     # Verify download summary has been populated
     assert "1" in str(grid_instance.tab_active_text.value) or "1" in str(grid_instance.download_summary.value)
+
+def test_refresh_downloads_can_skip_duplicate_player_control_refresh(grid_instance):
+    refresh_controls = Mock()
+    grid_instance._refresh_player_detail_controls = refresh_controls
+
+    grid_instance.refresh_downloads(
+        update_page=False,
+        refresh_player_controls=False,
+    )
+    refresh_controls.assert_not_called()
+
+    grid_instance.refresh_downloads(update_page=False)
+    refresh_controls.assert_called_once_with()
+
+def test_download_refresh_cycle_refreshes_player_controls_once(grid_instance, monkeypatch):
+    async def no_wait(_seconds):
+        return None
+
+    monkeypatch.setattr("src.player.player_download_mixin.asyncio.sleep", no_wait)
+    grid_instance._shutdown_started = False
+    grid_instance.entries = []
+    grid_instance.active_downloads = [{}]
+    grid_instance._download_queue = []
+    grid_instance._download_state_lock = threading.RLock()
+    grid_instance._consume_pending_player_links = lambda: False
+    grid_instance._consume_pending_download_requests = lambda: False
+    grid_instance._consume_pending_roomcards_web_request = lambda: False
+    grid_instance.refresh_downloads = Mock()
+    refresh_controls = Mock()
+    grid_instance._refresh_player_detail_controls = refresh_controls
+    grid_instance.page = types.SimpleNamespace(
+        is_closed=False,
+        closed=False,
+        update=lambda: setattr(grid_instance, "_shutdown_started", True),
+    )
+
+    result = asyncio.run(
+        grid_instance._download_refresh_cycles(lambda: {}, lambda: [])
+    )
+
+    assert result == "shutdown"
+    grid_instance.refresh_downloads.assert_called_once_with(
+        update_page=False,
+        refresh_player_controls=False,
+    )
+    refresh_controls.assert_called_once_with()
 

@@ -464,7 +464,10 @@ class PlayerDownloadMixin:
                 if has_active_dl:
                     start_stage("refresh_downloads")
                     try:
-                        self.refresh_downloads(update_page=False)
+                        self.refresh_downloads(
+                            update_page=False,
+                            refresh_player_controls=False,
+                        )
                     except Exception as exc:
                         append_runtime_log(
                             "system_resilience",
@@ -840,12 +843,18 @@ class PlayerDownloadMixin:
                 error=str(exc),
             )
 
-    def refresh_downloads(self, _=None, update_page: bool = True):
+    def refresh_downloads(
+        self,
+        _=None,
+        update_page: bool = True,
+        refresh_player_controls: bool = True,
+    ):
         """Aktualisiert alle Download-Zustände, Tabellenzeilen und Zähler in der Benutzeroberfläche.
 
         Input:
             _ (Any, optional): Unbenutzter Event-Parameter für Callback-Aufrufe. Standard ist None.
             update_page (bool, optional): Ob page.update() am Ende ausgeführt werden soll. Standard ist True.
+            refresh_player_controls (bool, optional): Ob Player-Detailcontrols aktualisiert werden. Standard ist True.
 
         Was passiert:
             1. Prüfung / Vorbereitung: Aktualisiert Download-Stati (_update_download_states) und Detailcontrols.
@@ -857,7 +866,8 @@ class PlayerDownloadMixin:
             None.
         """
         self._update_download_states()
-        self._refresh_player_detail_controls()
+        if refresh_player_controls:
+            self._refresh_player_detail_controls()
         with self._download_state_lock:
             active_snapshot = list(self.active_downloads)
             completed_snapshot = list(self.completed_downloads)
