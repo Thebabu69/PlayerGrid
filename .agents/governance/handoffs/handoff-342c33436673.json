@@ -1,0 +1,17 @@
+{
+  "id": "handoff-342c33436673",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-055953-5719dbb3",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    ".\\.venv\\Scripts\\python.exe tests\\verify_web_ui.py -> [PASS] Responsive Roomcard ab 286px mit sichtbarem Aufnahmebutton; [RESULT] ALL PASS.",
+    ".\\.venv\\Scripts\\python.exe -m py_compile tests\\verify_web_ui.py -> exit 0.",
+    "git diff --check -> exit 0."
+  ],
+  "changed_files": [
+    "tests/verify_web_ui.py"
+  ],
+  "notes": "Browser-Endzustand deckt 286px, Button-Sichtbarkeit und Filter-Viewport ab; echte Fenster-/Live-Media-Abnahme bleibt offen.",
+  "created_at": "2026-11-07T05:59:57+00:00"
+}

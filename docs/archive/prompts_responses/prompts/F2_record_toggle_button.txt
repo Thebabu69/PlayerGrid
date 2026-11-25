@@ -1,0 +1,9 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (F2 - Aufnahme-Toggle-Button):
+- Lies refactor/player/player_render_mixin.py und player card builder _build_player_card().
+- Ergänze einen Toggle-Button 'Aufnahme starten/Beenden' auf Playerkarten, der vorhandene record-start/stop Methoden aufruft.
+- UI-Label auf Deutsch, keine Funktionalitätsänderung außer Hook.
+Verifikation: python -m py_compile einschl. player_grid launch smoke not required.
+Output: Patch + Commit (Co-authored-by).

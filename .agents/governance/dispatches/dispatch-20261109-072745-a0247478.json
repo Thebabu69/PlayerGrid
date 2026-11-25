@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-072745-a0247478",
+  "channel": "coordinator",
+  "recipient": "auditor",
+  "task": "Finales Read-only-Review des aktuellen Close-Lane-Diffs einschließlich fehlender-output/fehlende-Datei-Fehlervertrag: prüfe Bool-Rückgaben, fehlenden erfolgreichen Close, Nicht-Blocking, Mixin-MRO, deutsche Statusmeldungen und Testaussagen.",
+  "write_scope": [
+    ".agents/governance/"
+  ],
+  "forbidden": "Keine src/tests/docs ändern; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "blocked",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:27:45+00:00",
+  "handoff_id": "handoff-2361ec60282a",
+  "updated_at": "2026-11-09T07:30:39+00:00"
+}

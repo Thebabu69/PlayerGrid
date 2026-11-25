@@ -1,0 +1,1 @@
+﻿Die Berechtigung zum Schreiben in diese Datei fehlt noch. Da im Prompt Auto-Approve f├╝r Best├ñtigungen verlangt wurde, ich aber Datei-Schreibrechte nicht selbst erteilen kann: Bitte im Berechtigungsdialog zustimmen, dann fahre ich fort (Edit + py_compile + Diff/Commit-Befehle).

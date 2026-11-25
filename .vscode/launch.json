@@ -1,0 +1,90 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Player App (Debug mit Freeze-Diagnose)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.player",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "justMyCode": false,
+      "env": {
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONFAULTHANDLER": "1",
+        "FLET_LOG_LEVEL": "debug"
+      }
+    },
+    {
+      "name": "2. Player App (Debug + Download sofort starten)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.player",
+      "args": [
+        "--start-download-source", "https://chaturbate.com/female-cams/"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "justMyCode": false,
+      "env": {
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONFAULTHANDLER": "1",
+        "FLET_LOG_LEVEL": "debug"
+      }
+    },
+    {
+      "name": "3. Player App (Normal)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.player",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "justMyCode": true
+    },
+    {
+      "name": "4. Roomcards (Standalone CLI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.player",
+      "args": ["--roomcards-only"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "justMyCode": true
+    },
+    {
+      "name": "5. Roomcards Web-Server",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.player",
+      "args": ["--roomcards-only", "--roomcards-web"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "justMyCode": true
+    },
+    {
+      "name": "6. Blindtest / verify_player_grid.py ausführen",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/verify_player_grid.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "justMyCode": false
+    },
+    {
+      "name": "7. Aktuell geöffnete Datei debuggen",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "justMyCode": true
+    }
+  ]
+}

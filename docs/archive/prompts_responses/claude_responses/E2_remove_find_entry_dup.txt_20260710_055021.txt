@@ -1,0 +1,30 @@
+﻿Ich brauche deine Best├ñtigung, um `player_sources_mixin.py` zu bearbeiten.
+
+**Patchplan (deutsch):**
+
+1. `_find_entry` ist in `player_state_mixin.py:66` und `player_sources_mixin.py:17` identisch dupliziert (beide geben `next((e for e in self.entries if e.get("id")==entry_id), None)` zur├╝ck).
+2. In der MRO von `PlayerGridFlet` (player_grid.py:28-37) steht `PlayerStateMixin` **vor** `PlayerSourcesMixin` ÔåÆ die Version in `player_state_mixin.py` gewinnt bereits zur Laufzeit; die Kopie in `player_sources_mixin.py` ist toter Code.
+3. Minimale ├änderung: Duplikat in `player_sources_mixin.py` entfernen (Zeilen 17-20), MRO bleibt unver├ñndert.
+4. Verifikation: `python -m py_compile refactor/player/player_sources_mixin.py refactor/player/player_state_mixin.py refactor/player/player_grid.py`
+
+**Diff:**
+```diff
+--- a/refactor/player/player_sources_mixin.py
++++ b/refactor/player/player_sources_mixin.py
+@@ -14,11 +14,6 @@
+ 
+ 
+ class PlayerSourcesMixin:
+-    def _find_entry(self, entry_id: int) -> dict[str, Any] | None:
+-        return next(
+-            (entry for entry in self.entries if entry.get("id") == entry_id), None
+-        )
+-
+     def _capture_player_control_state(self, entry: dict[str, Any]) -> dict[str, Any]:
+         player_state = self._ensure_entry_player_state(entry)
+         video = entry.get("video")
+```
+
+**Hinweis:** `_capture_player_control_state` ist ebenfalls identisch in beiden Dateien dupliziert ÔÇö das liegt au├ƒerhalb des Auftrags (nur `_find_entry`), ich lasse es unangetastet, au├ƒer du m├Âchtest es mit einbeziehen.
+
+Soll ich den Edit ausf├╝hren?

@@ -1,0 +1,14 @@
+# Sourcery config for this repository
+# Minimal valid config: only an ignore list to avoid validation errors.
+ignore:
+  - "alt/**"
+  - "docs/**"
+  - ".venv/**"
+  - "dist/**"
+  - "refactor/**/__pycache__/**"
+  - "**/__pycache__/**"
+
+# Note:
+# - Keep configuration minimal to ensure CLI accepts it.
+# - If more advanced settings are needed, validate keys against Sourcery docs
+#   (e.g., enable/disable rules via CLI flags instead of non-standard YAML keys).

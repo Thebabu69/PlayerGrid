@@ -1,0 +1,13 @@
+{
+  "id": "handoff-a4bc37a06e96",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-073623-edf75c47",
+  "sender": "auditor",
+  "status": "blocked",
+  "evidence": [
+    "Final audit found close error statuses are assigned but page.update() is not called, so Flet may not render missing-file/dispatcher failure messages."
+  ],
+  "changed_files": [],
+  "notes": "Requires focused visible-status regression and minimal UI update fix.",
+  "created_at": "2026-11-09T07:37:31+00:00"
+}

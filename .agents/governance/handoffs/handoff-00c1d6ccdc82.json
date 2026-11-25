@@ -1,0 +1,17 @@
+{
+  "id": "handoff-00c1d6ccdc82",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-055201-b86e6e7a",
+  "sender": "developer",
+  "status": "done",
+  "evidence": [
+    "src/roomcards/web_api.py: absolute non-root download paths, max path length/NUL rejection, bounded integer window dimensions and 400/403 request contracts implemented.",
+    "Red-before-Green: pre-fix focused run produced 5 failures; post-fix tests/roomcards/test_web_api.py produced 31 passed.",
+    "Syntax check and git diff --check passed."
+  ],
+  "changed_files": [
+    "src/roomcards/web_api.py"
+  ],
+  "notes": "Standard paths remain supported; no global settings changes; external deployment boundary not claimed.",
+  "created_at": "2026-11-07T06:01:48+00:00"
+}

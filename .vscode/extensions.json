@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Server starten",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.player",
+      "args": ["--roomcards-only", "--roomcards-web"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Testsuite starten",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tests/verify_player_grid.py",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Beides gleichzeitig debuggen",
+      "configurations": ["Server starten", "Testsuite starten"],
+      "stopAll": true
+    }
+  ]
+}

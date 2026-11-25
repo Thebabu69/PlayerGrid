@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-055953-5719dbb3",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Browser-Verifikation der responsive Roomcards: 286px-Mindestbreite, sichtbarer Aufnahmebutton und Weitere-Filter innerhalb des 800px-Viewports.",
+  "write_scope": [
+    "tests/verify_web_ui.py"
+  ],
+  "forbidden": "Keinen src/Produktivcode ändern; keine echte Live-Media-Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:59:53+00:00",
+  "handoff_id": "handoff-342c33436673",
+  "updated_at": "2026-11-07T05:59:57+00:00"
+}

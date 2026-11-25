@@ -1,0 +1,15 @@
+{
+  "id": "handoff-9eb3330e9a2d",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-072248-10617a9a",
+  "sender": "tester",
+  "status": "blocked",
+  "evidence": [
+    ".\\.venv\\Scripts\\python.exe -m pytest tests\\player\\test_active_recording_close_regression.py -v -> 5 passed.",
+    ".\\.venv\\Scripts\\python.exe -m pytest tests\\unit\\test_recording_actions.py -v -> 30 passed.",
+    ".\\.venv\\Scripts\\python.exe .\\tests\\verify_player_grid.py -> exit 1; obsolete batch no-output assertion expected close instead of error/no-close."
+  ],
+  "changed_files": [],
+  "notes": "Negative close contract is green; verifier test must be aligned without weakening assertions.",
+  "created_at": "2026-11-09T07:23:24+00:00"
+}

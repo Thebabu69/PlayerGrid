@@ -1,0 +1,11 @@
+Du arbeitest im Repo "E:\Neuer Ordner (2)\Neuer Ordner (2)".
+Aktive Codebasis: refactor/. Führe alle Edits direkt aus, ohne Rückfrage (headless Lauf).
+
+ERLEDIGT am 2026-07-10: Das _find_entry-Duplikat existiert nicht mehr; die verbliebenen
+Duplikate _capture_player_control_state/_capture_player_control_states wurden aus
+player_sources_mixin.py entfernt (PlayerStateMixin gewinnt die MRO). Dieser Step ist
+abgeschlossen — nichts mehr zu tun, sofern kein neues Duplikat auftaucht.
+
+Falls doch erneut ausgeführt: prüfe mit grep nach doppelten Methodendefinitionen in
+refactor/player/player_*_mixin.py, entferne nur MRO-tote Kopien, verifiziere mit
+python -m py_compile und python .\alt\archive\_verify_player_grid.py.

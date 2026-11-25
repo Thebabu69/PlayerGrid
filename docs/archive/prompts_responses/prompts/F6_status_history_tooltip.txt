@@ -1,0 +1,7 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (F6 - Status-Verlauf Tooltip):
+- Implementiere kurze Tooltip-History für download status badges on player cards: zeige letzte 5 status messages.
+- Patch: player_render_mixin/_build_status_badge.
+Verifikation: py_compile + brief diff + commit.

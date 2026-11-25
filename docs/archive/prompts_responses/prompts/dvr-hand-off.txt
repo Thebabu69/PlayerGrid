@@ -1,0 +1,26 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Ziel: Entwurf und Implementierung einer minimalen DVR-Handoff-Hilfsbibliothek für atomaren Dateiübergang zwischen Recorder und Player.
+
+Aufgabenbeschreibung:
+- Erstelle eine neue Datei refactor/runtime/dvr_handoff.py mit einer kleinen, gut getesteten API:
+  - stage_growing_file(source_path: str | Path, final_name: str) -> Path
+    * Gibt Pfad zur Staging-Datei zurück (z. B. target_dir / (final_name + '.part')).
+    * Recorder soll in diese Datei schreiben; Funktion stellt sicher, dass Elternordner existiert.
+  - publish_handoff(staged_path: str | Path, target_path: str | Path) -> None
+    * Atomarer Übergang mittels os.replace(staged_path, target_path).
+    * Validiert, dass staged_path auf demselben Volume liegt wie target_path (falls nicht, raise).
+  - write_handoff_heartbeat(hb_dir: str | Path, info: dict) -> Path
+    * Schreibt eine kurze JSON-Metadatei in ein Inbox-Verzeichnis (z. B. hb_dir / "dvr_handoff_{timestamp}.json") mit Feldern: staged_path, target_path, recorder_pid, timestamp.
+    * Rückgabe: Pfad der geschriebenen Heartbeat-Datei.
+  - read_latest_handoff(hb_dir: str | Path) -> dict | None
+    * Liest die neueste Heartbeat-Datei und gibt den Inhalt als dict zurück; ignoriert temporäre Dateien.
+
+Implementierungsdetails / Anforderungen:
+- Verwende nur Standardbibliotheken (os, pathlib, json, time, tempfile).
+- Schreibe kurze Docstrings und einfache Unit-Test-Vorlage (eine Funktion test_atomic_replace demonstriert os.replace).
+- Führe am Ende einen py_compile check auf der neuen Datei durch.
+
+Hinweis: Dies ist nur das Hilfsmodul (standalone). Integration in player_recording_mixin.py oder Runbook bleibt separat.
+
+Ausgabe: Erstelle docs/prompts/dvr-hand-off.txt (diese Datei) — dies ist der Prompt, den Claude für die Implementierung empfangen soll.

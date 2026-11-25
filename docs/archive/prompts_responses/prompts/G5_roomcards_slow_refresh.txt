@@ -1,0 +1,11 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (G5 - roomcards slow refresh):
+- Untersuchung: roomcards/browser.py _fetch_all_roomlist_results() and client-side filtering performance.
+- Vorschläge: pagination, local tag-indexing, or incremental updates. Provide minimal patches where safe.
+Zieldateien (Pflicht, vor Ausführung per Glob/Read prüfen):
+- refactor/roomcards/browser.py
+- refactor/roomcards/roomlist_client.py
+Verifikation: py_compile + performance notes.
+Hinweis: Vor Ausführung auf Struktur gemäß docs/prompts/_TEMPLATE.md heben (Blöcke A–E ergänzen).

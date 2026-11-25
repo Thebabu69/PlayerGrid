@@ -1,0 +1,2 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Ich brauche deine Freigabe, um `_tmp_g6_dryrun.py` zu schreiben (temporäre Testdatei, die ich danach wieder lösche). Bestätigst du das?

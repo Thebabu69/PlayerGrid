@@ -1,0 +1,12 @@
+**Wichtiger Befund:** `refactor/player/player_dialogs_mixin.py` enth├ñlt bereits kein tkinter ÔÇö dort ist E3 schon erledigt. Die eigentlichen tkinter-Stellen f├╝r E3 liegen in vier anderen Dateien:
+
+1. `refactor/player/player_recording_mixin.py` (Zeile 176-346) ÔÇö `_prompt_...` Dialog + `choose_download_directory` (tkinter `filedialog.askdirectory`)
+2. `refactor/player/player_sources_mixin.py` (Zeile 438ff) ÔÇö `_prompt_live_cache_action` (tkinter-Modal mit Buttons)
+3. `refactor/roomcards/browser_actions.py` (Zeile 7, 11) ÔÇö `tkinter.filedialog`
+4. `refactor/runtime/dl_cb.py` (Zeile 15-16) ÔÇö `tkinter.messagebox`, `tkinter.simpledialog`
+
+Das ist deutlich mehr Umfang als urspr├╝nglich angenommen (4 Dateien, unterschiedliche Zwecke: Verzeichnisauswahl, Ja/Nein-Prompts, Messagebox/simpledialog in Downloadworker).
+
+Bevor ich anfange zu patchen: M├Âchtest du, dass ich **alle vier Dateien** in dieser E3-Runde umbaue, oder nur eine Teilmenge (z. B. nur `player_recording_mixin.py` + `player_sources_mixin.py`, da diese Teil der UI-Hauptthreads sind)? Insbesondere `dl_cb.py` l├ñuft im **Worker-Prozess** (`--run-recorder`), nicht im Flet-Hauptthread ÔÇö dort direkt `ft.AlertDialog` einzusetzen ist nicht ohne weiteres m├Âglich, da kein Page-Objekt existiert. Das w├╝rde eine andere L├Âsung erfordern (z. B. Signal an Hauptprozess statt eigenem Dialog).
+
+Bitte best├ñtige den Scope, dann liefere ich Diffs.

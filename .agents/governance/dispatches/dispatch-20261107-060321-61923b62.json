@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-060321-61923b62",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Regressionsprüfung für Prozessstopp-Diagnose: erwarteter Timeout bleibt tolerant, unerwarteter wait()-Fehler erzeugt sichtbaren strukturierten Logeintrag.",
+  "write_scope": [
+    "tests/player/"
+  ],
+  "forbidden": "Keinen src/Produktivcode ändern; keine allgemeine TypedDict-Migration.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T06:03:21+00:00",
+  "handoff_id": "handoff-ea917e7c3a34",
+  "updated_at": "2026-11-07T06:03:43+00:00"
+}

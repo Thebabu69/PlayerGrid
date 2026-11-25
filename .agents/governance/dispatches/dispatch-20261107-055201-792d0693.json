@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-055201-792d0693",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "286px-Kachelgröße, Filter-Viewport, Aufnahmebutton und sichtbaren Web-UI-Endzustand gegen echte Browser-Checks verifizieren.",
+  "write_scope": [
+    "src/roomcards/web/"
+  ],
+  "forbidden": "Keine Flet-/Live-Media-Abnahme als erledigt markieren.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:52:01+00:00",
+  "handoff_id": "handoff-656140c1f0f5",
+  "updated_at": "2026-11-07T05:59:53+00:00"
+}

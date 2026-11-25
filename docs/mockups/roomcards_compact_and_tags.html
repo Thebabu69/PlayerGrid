@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Roomcards Web-UI: Clean Vorschau mit [↗ Tab] und [📥 Aufnahme]</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-header: #0f172a;
+    --bg-card: #1e293b;
+    --bg-input: #1e293b;
+    --border: #334155;
+    --border-strong: #475569;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --live: #ef4444;
+    --star: #f59e0b;
+    --success: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .top-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .omnibox {
+    display: flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 10px;
+    gap: 8px;
+    flex: 1;
+  }
+  .omnibox input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 13px;
+    width: 100%;
+  }
+
+  .pill-select {
+    display: flex;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    gap: 4px;
+  }
+  .pill-select select {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .active-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+  .filter-label {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  .tag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 12px;
+    padding: 1px 8px;
+    font-size: 11px;
+  }
+  .tag-badge .btn-close {
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 11px;
+  }
+  .btn-clear-all {
+    background: transparent;
+    border: none;
+    color: #f87171;
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-left: auto;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: center;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    gap: 4px;
+  }
+  .tab {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .grid-compact {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px -2px var(--accent-glow);
+  }
+
+  .card-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #090d16;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .badge-live {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: var(--live);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    z-index: 2;
+  }
+
+  .badge-uptime {
+    position: absolute;
+    top: 5px;
+    left: 48px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(4px);
+    color: #38bdf8;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    z-index: 2;
+  }
+
+  .badge-grid-active {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    background: var(--success);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    z-index: 2;
+  }
+
+  .viewers {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(4px);
+    color: #f1f5f9;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 3px;
+    z-index: 2;
+  }
+
+  .fav-star {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    color: rgba(255,255,255,0.4);
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 3;
+    line-height: 1;
+  }
+  .fav-star.active { color: var(--star); }
+
+  .card-body {
+    padding: 6px 8px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-age {
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+  .card-subject {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-tags {
+    display: flex;
+    gap: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .mini-tag {
+    font-size: 9px;
+    color: var(--accent);
+    opacity: 0.85;
+    background: rgba(56, 189, 248, 0.08);
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  /* Saubere Buttons unter der Karte */
+  .card-footer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px 6px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    background: rgba(15, 23, 42, 0.4);
+    margin-top: auto;
+  }
+  .btn-action-rec {
+    flex: 1;
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background 0.15s;
+  }
+  .btn-action-rec:hover { background: #0369a1; }
+
+  .btn-action-subtle {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-action-subtle:hover {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .banner-explanation {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-toolbar">
+    <div class="omnibox">
+      <span>🔍</span>
+      <input type="text" value="dancing" placeholder="Modell, Thema oder #tag suchen...">
+      <span style="font-size: 11px; color: var(--text-dim);">⏎ Enter</span>
+    </div>
+    <div class="pill-select">
+      <span>Ethnie:</span>
+      <select><option>Alle</option><option>Asian</option><option>Ebony</option><option>Latina</option></select>
+    </div>
+    <div class="pill-select">
+      <span>Sortierung:</span>
+      <select><option>Gerade gestartet (Uptime ↑)</option><option>Zuschauer ↓</option></select>
+    </div>
+  </div>
+
+  <div class="active-filter-bar">
+    <div class="filter-label">🏷️ Aktive Tags:</div>
+    <div class="tag-badge"><span>#dancing</span><button class="btn-close">×</button></div>
+    <div class="tag-badge"><span>#latina</span><button class="btn-close">×</button></div>
+    <button class="btn-clear-all">Alle Filter zurücksetzen</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active">🔥 Beliebt (90)</div>
+  <div class="tab">📺 Live im Grid (2)</div>
+  <div class="tab">★ Favoriten (8)</div>
+  <div class="tab">🆕 Neu gestartet</div>
+  <span style="margin-left: auto; font-size: 11px; color: var(--text-dim);">1.240 Räume online • Kompakt 180px</span>
+</div>
+
+<main>
+  <div class="banner-explanation">
+    <span>💡 <b>Aktionen unter der Karte:</b> <b>[📥 Aufnahme]</b> startet den Stream-Download. <b>[↗ Tab]</b> öffnet den HD-Stream im Browser-Tab. <b>[Ähnliche]</b> zeigt thematisch passende Rooms. Klick aufs Bild startet den Player im Grid.</span>
+  </div>
+
+  <div class="grid-compact">
+    <!-- Card 1 -->
+    <div class="card">
+      <div class="card-media">
+        <div style="width:100%; height:100%; background: linear-gradient(135deg, #1e3a8a, #0f172a); display:flex; align-items:center; justify-content:center; color:#93c5fd; font-size:11px;">[Live Video Stream]</div>
+        <div class="badge-live">● LIVE</div>
+        <div class="badge-uptime">⏱ 14m</div>
+        <div class="badge-grid-active">✔ Im Grid</div>
+        <div class="viewers">👥 4.8k</div>
+        <div class="fav-star active">★</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <span class="card-name">lana_lee</span>
+          <span class="card-age">22 J.</span>
+        </div>
+        <div class="card-subject">Private dance show & music vibes</div>
+        <div class="card-tags">
+          <span class="mini-tag">#latina</span>
+          <span class="mini-tag">#dancing</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-action-rec" title="Stream-Download starten">📥 Aufnahme</button>
+        <button class="btn-action-subtle" title="Stream in neuem Browser-Tab öffnen (HD)">↗ Tab</button>
+        <button class="btn-action-subtle" title="Ähnliche Rooms">Ähnliche</button>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card">
+      <div class="card-media">
+        <div style="width:100%; height:100%; background: linear-gradient(135deg, #4c1d95, #0f172a); display:flex; align-items:center; justify-content:center; color:#d8b4fe; font-size:11px;">[Live Video Stream]</div>
+        <div class="badge-live">● LIVE</div>
+        <div class="badge-uptime">⏱ 2m</div>
+        <div class="viewers">👥 2.1k</div>
+        <div class="fav-star">★</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <span class="card-name">sweet_maya</span>
+          <span class="card-age">20 J.</span>
+        </div>
+        <div class="card-subject">Chill Friday cosplay evening</div>
+        <div class="card-tags">
+          <span class="mini-tag">#cosplay</span>
+          <span class="mini-tag">#new</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-action-rec" title="Stream-Download starten">📥 Aufnahme</button>
+        <button class="btn-action-subtle" title="Stream in neuem Browser-Tab öffnen (HD)">↗ Tab</button>
+        <button class="btn-action-subtle" title="Ähnliche Rooms">Ähnliche</button>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card">
+      <div class="card-media">
+        <div style="width:100%; height:100%; background: linear-gradient(135deg, #14532d, #0f172a); display:flex; align-items:center; justify-content:center; color:#86efac; font-size:11px;">[Live Video Stream]</div>
+        <div class="badge-live">● LIVE</div>
+        <div class="badge-uptime">⏱ 1h 25m</div>
+        <div class="viewers">👥 1.4k</div>
+        <div class="fav-star">★</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <span class="card-name">elena_secret</span>
+          <span class="card-age">24 J.</span>
+        </div>
+        <div class="card-subject">Relaxing & talking in room</div>
+        <div class="card-tags">
+          <span class="mini-tag">#ebony</span>
+          <span class="mini-tag">#oil</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-action-rec" title="Stream-Download starten">📥 Aufnahme</button>
+        <button class="btn-action-subtle" title="Stream in neuem Browser-Tab öffnen (HD)">↗ Tab</button>
+        <button class="btn-action-subtle" title="Ähnliche Rooms">Ähnliche</button>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card">
+      <div class="card-media">
+        <div style="width:100%; height:100%; background: linear-gradient(135deg, #701a75, #0f172a); display:flex; align-items:center; justify-content:center; color:#f9a8d4; font-size:11px;">[Live Video Stream]</div>
+        <div class="badge-live">● LIVE</div>
+        <div class="badge-uptime">⏱ 45m</div>
+        <div class="viewers">👥 890</div>
+        <div class="fav-star">★</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <span class="card-name">chloe_gem</span>
+          <span class="card-age">21 J.</span>
+        </div>
+        <div class="card-subject">Morning acoustic session</div>
+        <div class="card-tags">
+          <span class="mini-tag">#blonde</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-action-rec" title="Stream-Download starten">📥 Aufnahme</button>
+        <button class="btn-action-subtle" title="Stream in neuem Browser-Tab öffnen (HD)">↗ Tab</button>
+        <button class="btn-action-subtle" title="Ähnliche Rooms">Ähnliche</button>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="card">
+      <div class="card-media">
+        <div style="width:100%; height:100%; background: linear-gradient(135deg, #831843, #0f172a); display:flex; align-items:center; justify-content:center; color:#fda4af; font-size:11px;">[Live Video Stream]</div>
+        <div class="badge-live">● LIVE</div>
+        <div class="badge-uptime">⏱ 5m</div>
+        <div class="badge-grid-active">✔ Im Grid</div>
+        <div class="viewers">👥 650</div>
+        <div class="fav-star active">★</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <span class="card-name">ruby_red</span>
+          <span class="card-age">23 J.</span>
+        </div>
+        <div class="card-subject">Chatting and music playlist</div>
+        <div class="card-tags">
+          <span class="mini-tag">#redhead</span>
+          <span class="mini-tag">#music</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-action-rec" title="Stream-Download starten">📥 Aufnahme</button>
+        <button class="btn-action-subtle" title="Stream in neuem Browser-Tab öffnen (HD)">↗ Tab</button>
+        <button class="btn-action-subtle" title="Ähnliche Rooms">Ähnliche</button>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="card">
+      <div class="card-media">
+        <div style="width:100%; height:100%; background: linear-gradient(135deg, #0e7490, #0f172a); display:flex; align-items:center; justify-content:center; color:#7dd3fc; font-size:11px;">[Live Video Stream]</div>
+        <div class="badge-live">● LIVE</div>
+        <div class="badge-uptime">⏱ 32m</div>
+        <div class="viewers">👥 520</div>
+        <div class="fav-star">★</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <span class="card-name">bella_star</span>
+          <span class="card-age">19 J.</span>
+        </div>
+        <div class="card-subject">Late night vibes</div>
+        <div class="card-tags">
+          <span class="mini-tag">#asian</span>
+          <span class="mini-tag">#dancing</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-action-rec" title="Stream-Download starten">📥 Aufnahme</button>
+        <button class="btn-action-subtle" title="Stream in neuem Browser-Tab öffnen (HD)">↗ Tab</button>
+        <button class="btn-action-subtle" title="Ähnliche Rooms">Ähnliche</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

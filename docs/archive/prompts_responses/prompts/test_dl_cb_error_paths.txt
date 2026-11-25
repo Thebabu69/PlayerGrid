@@ -1,0 +1,74 @@
+Prompt: test/dl_cb_error_paths — Tests für dl_cb-Fehlerpfade
+(Struktur gemäß docs/prompts/_TEMPLATE.md)
+
+## A. START-PROZEDUR
+
+1. Gib die Aufgabe mit eigenen Worten wieder und warte auf Bestätigung.
+2. Prüfe `git status` und den aktuellen Branch. Nie direkt auf `main` arbeiten;
+   falls auf `main`: zuerst Branch anlegen.
+3. Zieldateien-Check: Verifiziere jede unter „Zieldateien" genannte Datei mit
+   Glob/Read gegen den aktuellen `refactor/`-Stand. Bei Abweichung (Datei fehlt,
+   Funktion nicht vorhanden, Pfad zeigt auf `alt/`): stoppen und melden, nicht
+   raten. `alt/` (Legacy) wird niemals editiert.
+4. Baseline messen: `python .\alt\archive\_verify_player_grid.py` einmal VOR der
+   Änderung laufen lassen und die Failure-Zahl notieren (Stand 2026-07-11: 32).
+
+## B. AUFGABE
+
+Kontext:
+- Runbook-Lane: test/dl_cb_error_paths (docs/TODO_COPILOT_RUNBOOK.md).
+- Download-Worker: refactor/runtime/dl_cb.py (Format-Fallback bereits
+  implementiert und getestet in tests/test_dl_cb_fallback.py, Commit a1e8169);
+  strukturiertes Fallback-Logging vorhanden (Commit abdcf56).
+- Reale Fehlermeldungen als Vorlage: logs/dl_cb_*.log (z. B. "Requested format
+  is not available").
+- Bestehendes pytest-Pattern: tests/test_dl_cb_fallback.py, tests/conftest.py.
+
+Ziel:
+- Neue Tests, die drei Fehlerpfade abdecken:
+  1) Fehlendes Format → Fallback greift bzw. kontrollierte Fehlermeldung.
+  2) ffmpeg nicht gefunden (FileNotFoundError) → definierte Fehlermeldung und
+     gesetzter Returncode.
+  3) Schreibfehler (kein Platz/keine Berechtigung) → IO-Fehler wird gefangen,
+     Download als failed markiert.
+- Assertions gegen strukturierte Fehlerdaten bzw. JSON-Log-Zeilen mit den
+  Feldern error_type, message, returncode.
+
+Constraints:
+- Nur Mocks (subprocess, Filesystem, monkeypatch für Download-Dir) — keine
+  echten yt-dlp/ffmpeg-Prozesse.
+- Deterministisch unter Windows; keine neuen Dependencies.
+- Produktivcode in refactor/runtime/dl_cb.py nur anpassen, wenn ein Fehlerpfad
+  nachweislich unbehandelt ist — dann minimal und mit Begründung.
+
+Zieldateien:
+- tests/test_dl_cb_errors.py (neu)
+- refactor/runtime/dl_cb.py (nur lesend; Änderung nur gemäß Constraint oben)
+
+## C. VERIFIKATION
+
+- python -m py_compile refactor/runtime/dl_cb.py tests/test_dl_cb_errors.py
+- pytest -q tests/test_dl_cb_errors.py tests/test_dl_cb_fallback.py
+- Verifier-Suite erneut laufen lassen: Failures müssen der Baseline aus Schritt
+  A4 entsprechen. Bei neuen Failures: stoppen und melden (siehe E).
+
+## D. ABSCHLUSS-PROZEDUR
+
+1. Doku nachführen:
+   - Betroffenen Abschnitt in docs/TODO_COPILOT_RUNBOOK.md aktualisieren
+     (Status, „Stand"-Notiz mit Datum und Commit-Hash).
+   - docs/TODO.md-Snapshot aktualisieren (Aktive Lane / Zuletzt erledigt).
+2. `git diff` zeigen, Commit-Absicht kurz erklären, auf Freigabe warten.
+   Commit-Message: "Add dl_cb error-path tests".
+3. Abschlussbericht in festem Format:
+   - Geändert: Dateien mit Ein-Satz-Begründung.
+   - Verifikation: Baseline vs. jetzt (Zahlen nennen).
+   - Offen: Folgeaufgaben/Nebenbefunde — als neuen Runbook-Eintrag vorschlagen,
+     nicht stillschweigend verwerfen.
+
+## E. ABBRUCHREGEL
+
+Bei fehlgeschlagener Verifikation, fehlenden/abweichenden Zieldateien oder
+unklarem Scope: stoppen, Zustand dokumentieren (was fertig ist, was offen ist,
+welche Frage zu klären ist) und auf Rückmeldung warten. Nicht improvisieren,
+keine Ersatzdateien bearbeiten.

@@ -1,0 +1,17 @@
+{
+  "id": "handoff-ea917e7c3a34",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-060321-61923b62",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    "Red-before-Green: pre-fix process observability test failed on missing unexpected-error event; post-fix targeted run 2 passed.",
+    ".\\.venv\\Scripts\\python.exe -m py_compile src\\player\\player_state_mixin.py tests\\player\\test_process_shutdown_observability.py -> exit 0.",
+    "git diff --check -> exit 0."
+  ],
+  "changed_files": [
+    "tests/player/test_process_shutdown_observability.py"
+  ],
+  "notes": "Timeout bleibt still tolerant; unerwarteter wait()-Fehler wird mit Prozess-ID/Aktion/Fehlertyp geloggt.",
+  "created_at": "2026-11-07T06:03:43+00:00"
+}

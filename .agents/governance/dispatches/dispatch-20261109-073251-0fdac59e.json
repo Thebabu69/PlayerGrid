@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-073251-0fdac59e",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "Behebe ausschließlich die bestätigte close_window-Reentranz: Ein zweiter Close-Request während _shutdown_started darf keine weitere Finalisierung oder Teardown planen. Bestehende Cancel-/Dispatcher-/Dateifehlerpfade müssen _shutdown_started weiter zurücksetzen und dadurch einen späteren erneuten Close erlauben. Kein Test/Doku-Edit, kein Refaktor.",
+  "write_scope": [
+    "src/"
+  ],
+  "forbidden": "Keine tests/docs ändern; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:32:51+00:00",
+  "handoff_id": "handoff-802c95ddf563",
+  "updated_at": "2026-11-09T07:33:16+00:00"
+}

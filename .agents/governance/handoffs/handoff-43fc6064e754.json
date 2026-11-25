@@ -1,0 +1,13 @@
+{
+  "id": "handoff-43fc6064e754",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-055207-b00ce9a2",
+  "sender": "planner",
+  "status": "done",
+  "evidence": [
+    "Gate-1: Scope, Write-Scope, Negativprobe und offene externe Grenzen im Koordinatorauftrag festgehalten."
+  ],
+  "changed_files": [],
+  "notes": "Planer-Handoff an Koordinator; Umsetzung erst nach diesem Gate.",
+  "created_at": "2026-11-07T05:52:12+00:00"
+}

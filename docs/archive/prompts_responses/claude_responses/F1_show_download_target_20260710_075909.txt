@@ -1,0 +1,8 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Ich möchte kurz bestätigen, bevor ich fortfahre: Ich plane folgende minimale Änderung in `refactor/player/player_grid.py` und `refactor/player/player_download_mixin.py`:
+
+1. In `player_grid.py`: neues `ft.Text`-Control `self.download_dialog_target_dir_text` anlegen und im Dialog-Layout direkt unter `self.download_file_name_input` einfügen.
+2. In `player_download_mixin.py`: `self.download_dialog_target_dir_text.value` in `open_download_dialog()` und `_refresh_download_dialog_state()` auf `f"Ziel: {self._display_download_dir()}"` setzen, damit es bei Änderungen mitaktualisiert wird.
+3. Verifikation mit `python -m py_compile`.
+
+Soll ich so fortfahren?

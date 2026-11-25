@@ -1,0 +1,17 @@
+{
+  "id": "handoff-0902663601fe",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-071121-4f221208",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    "Red: .\\.venv\\Scripts\\python.exe -m pytest tests\\player\\test_active_recording_close_regression.py tests\\runtime\\test_settings_additional.py -v -> 4 failed, 37 passed.",
+    "Close teardown started before delayed file finalization; absent/failing dispatcher produced no visible status; download_panel_collapsed='false' normalized to True."
+  ],
+  "changed_files": [
+    "tests/player/test_active_recording_close_regression.py",
+    "tests/runtime/test_settings_additional.py"
+  ],
+  "notes": "Headless mixin-level evidence only; real Flet, live-stream, desktop and DIST2 boundaries remain open.",
+  "created_at": "2026-11-09T07:12:50+00:00"
+}

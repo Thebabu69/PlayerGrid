@@ -1,0 +1,27 @@
+Genehmigung: Dieser Prompt darf nur Vorschläge, Patches und Text liefern. Keine Befehle ausführen, keine externen Prozesse starten.
+
+Aufgabe: Structured JSON logging für Download-Worker (dl_cb, hls_download)
+
+Kontext
+- Repository: E:\Neuer Ordner (2)\Neuer Ordner (2)
+- Aktuelle logs: logs/dl_cb_*.log (plain yt-dlp output), logs/player_flow.log (JSON-lines)
+- Ziel: konsistente JSON-line Fehlerlogs in dl_cb und hls_download
+
+Ziel
+- Implementiere in refactor\runtime\dl_cb.py und refactor\runtime\hls_download.py eine kleine Logging-Wrapper-Funktion, z.B. log_download_error(error_type, **kwargs), die JSON-Lines schreibt in ein dediziertes Fehler-Log (e.g., DATA_DIR / "download_errors.log").
+- Feldschema: {"ts": ISO8601, "error_type": str, "source": str, "attempted_format": str|null, "runner": str, "returncode": int|null, "message": str}
+- Stelle sicher, dass bestehende plain-text logs nicht gelöscht werden — ergänze JSON-lines zusätzlich.
+
+Lieferumfang
+- Patch: logging wrapper + small calls inserted at key error paths in dl_cb/hls_download
+- Unit-Test: tests/test_structured_download_logs.py that mocks file write and asserts JSON structure
+- Migration note: update docs/RECENT_CHANGES.md or docs/logging.md with new log file path and schema
+- Verifikation: py_compile and pytest for the new test
+- Commit message: "Add structured JSON error logging for download workers" + Co-authored-by trailer
+
+Einschränkungen
+- Keep writes atomic (use tmp + os.replace or write with flush+fsync) to avoid partial lines.
+- Respect DATA_DIR via refactor\runtime\settings.py
+- Tests must mock file IO and not write to real DATA_DIR
+
+Deliver: Patch + test + documentation note.

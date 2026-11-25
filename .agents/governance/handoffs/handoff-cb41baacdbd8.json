@@ -1,0 +1,15 @@
+{
+  "id": "handoff-cb41baacdbd8",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-073039-8714bea9",
+  "sender": "planner",
+  "status": "done",
+  "evidence": [
+    "Corrected the documented test path in docs/active/UMSETZUNGSPLAN.md from tests\\test_active_recording_close_regression.py to tests\\player\\test_active_recording_close_regression.py."
+  ],
+  "changed_files": [
+    "docs/active/UMSETZUNGSPLAN.md"
+  ],
+  "notes": "Documentation-only one-path correction.",
+  "created_at": "2026-11-09T07:30:53+00:00"
+}

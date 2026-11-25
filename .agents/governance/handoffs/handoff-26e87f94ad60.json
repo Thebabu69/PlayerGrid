@@ -1,0 +1,15 @@
+{
+  "id": "handoff-26e87f94ad60",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-055442-efa4d99f",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    ".\\.venv\\Scripts\\python.exe .\\tests\\verify_web_ui.py -> [PASS] letzte Tab-Aktion gewinnt bei vertauschten Roomlist-Antworten; [RESULT] ALL PASS"
+  ],
+  "changed_files": [
+    "tests/verify_web_ui.py"
+  ],
+  "notes": "Gate 2: Browserlauf mit echten DOM-/Request-Endzuständen; keine externe Live-Abnahme.",
+  "created_at": "2026-11-07T05:54:42+00:00"
+}

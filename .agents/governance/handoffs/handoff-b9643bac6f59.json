@@ -1,0 +1,16 @@
+{
+  "id": "handoff-b9643bac6f59",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-073731-f4aeb933",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    "Focused red run: .\\.venv\\Scripts\\python.exe -m pytest tests\\player\\test_active_recording_close_regression.py -v -> 4 failed, 2 passed; all four failures assert page.update_calls == 1 but observed 0.",
+    "The failures cover missing dispatcher, failing dispatcher, absent recording output, and missing recording file; each retains the existing no-close assertions."
+  ],
+  "changed_files": [
+    "tests/player/test_active_recording_close_regression.py"
+  ],
+  "notes": "Added update-call tracking/assertions only. No src/docs changes. Production implementation must invoke page.update() after setting each visible error status.",
+  "created_at": "2026-11-09T07:38:16+00:00"
+}

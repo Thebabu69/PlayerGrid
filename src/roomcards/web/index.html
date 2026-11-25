@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roomcards</title>
+    <link rel="stylesheet" href="/static/style.css?v=20261027_4">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <!-- Kompakte Suchleiste mit erweiterten Optionen -->
+            <div class="search-row">
+                <div class="search-group">
+                    <label class="search-field" for="keywords">
+                        <span class="search-label">Suche</span>
+                        <input type="search" id="keywords" placeholder="Name, Thema oder Stichwort..." title="Live-Suche (Shortcut: / oder S)">
+                        <span id="search-spinner" class="search-spinner" style="display:none;" aria-hidden="true"></span>
+                        <span class="search-hint" aria-hidden="true">⏎</span>
+                    </label>
+
+                    <div class="tag-input-container">
+                        <label class="search-field tag-search-field" for="tags">
+                            <span class="search-label"># Tag</span>
+                            <input type="text" id="tags" placeholder="Tag hinzufügen..." autocomplete="off">
+                        </label>
+                        <div id="tag-autocomplete" class="tag-autocomplete-dropdown" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <label class="field" for="region-select">
+                    <span class="field-label">Ethnie</span>
+                    <select id="region-select">
+                        <option value="">Alle</option>
+                        <option value="asian">Asian</option>
+                        <option value="ebony">Ebony</option>
+                        <option value="latina">Latina</option>
+                        <option value="white">White</option>
+                    </select>
+                </label>
+
+                <div class="sort-field-group">
+                    <label class="field" for="sort-select">
+                        <span class="field-label">Sortierung</span>
+                        <select id="sort-select">
+                            <option value="viewers" selected>Zuschauer</option>
+                            <option value="trend">Trend / Hype</option>
+                            <option value="uptime">Gerade gestartet</option>
+                            <option value="name">Name (A–Z)</option>
+                            <option value="age">Alter</option>
+                        </select>
+                    </label>
+                    <button id="sort-dir-btn" class="btn-sort-dir" type="button" title="Sortierrichtung umkehren (Absteigend / Aufsteigend)">↓</button>
+                </div>
+
+                <button id="apply-filters" class="btn-apply" title="Filter anwenden / Neu laden (Shortcut: Enter)">⟳ Neu laden</button>
+                <button id="refresh-images-btn" class="btn-refresh-images" type="button" title="Nur Vorschaubilder aktualisieren">📷 Bilder aktualisieren</button>
+                <details class="advanced-filters">
+                    <summary>Weitere Filter</summary>
+                    <div class="extra-filter-group">
+                        <label class="field" for="tag-mode">
+                            <span class="field-label">Tag-Modus</span>
+                            <select id="tag-mode">
+                                <option value="any">or</option>
+                                <option value="all">and</option>
+                            </select>
+                        </label>
+
+                        <label class="field" for="refresh-interval">
+                            <span class="field-label">Aktualisierung</span>
+                            <select id="refresh-interval">
+                                <option value="0">aus</option>
+                                <option value="5">5s</option>
+                                <option value="10">10s</option>
+                                <option value="15">15s</option>
+                                <option value="30">30s</option>
+                                <option value="60">60s</option>
+                                <option value="120">2min</option>
+                            </select>
+                        </label>
+
+                        <label class="field" for="fetch-limit">
+                            <span class="field-label">Anzeige</span>
+                            <select id="fetch-limit">
+                                <option value="30">30</option>
+                                <option value="60">60</option>
+                                <option value="90" selected>90</option>
+                                <option value="180">180</option>
+                                <option value="360">360</option>
+                                <option value="0">alle</option>
+                            </select>
+                        </label>
+                    </div>
+                </details>
+                <div id="status" class="status"></div>
+                <select id="tag-select" style="display:none;"><option value=""></option></select>
+            </div>
+
+            <!-- Zeile für aktive Filter & Tags -->
+            <div id="active-filter-bar" class="active-filter-bar" style="display: none;">
+                <span class="active-filter-label">🏷️ Aktive Tags:</span>
+                <div id="active-tag-badges" class="active-tag-badges"></div>
+                <button id="btn-clear-all-tags" class="btn-clear-all-tags" type="button">Alle Filter zurücksetzen</button>
+            </div>
+
+            <div class="tag-quick-bar">
+                <span class="tag-bar-label">Schnellfilter</span>
+                <div id="tag-chips" class="tag-chips"></div>
+            </div>
+
+        </header>
+
+        <div id="tabs" class="tabs">
+            <button class="tab-btn" data-tab="all" title="Alle Rooms (Shortcut: 1)">Alle</button>
+            <button class="tab-btn" data-tab="activity" title="Derzeit im Player-Grid (Shortcut: 2)">Im Grid</button>
+            <button class="tab-btn" data-tab="favorites_live" title="Favoriten Live (Shortcut: 3)">Favoriten Live</button>
+            <button class="tab-btn" data-tab="favorites_offline" title="Favoriten offline (Shortcut: 4)">Favoriten offline</button>
+        </div>
+
+        <main id="main-scroll-container">
+            <button id="similar-back-btn" class="btn-similar-back" style="display:none;">← Zurück zur Übersicht</button>
+            <div id="roomcards-grid" class="grid">
+                <p id="loading-msg">Werden geladen...</p>
+            </div>
+            <div id="scroll-sentinel" class="scroll-sentinel"></div>
+            <div id="infinite-loading" class="infinite-loading" style="display: none;">
+                <span class="infinite-spinner"></span>
+                <span>Lade weitere Streams...</span>
+            </div>
+        </main>
+    </div>
+    <script src="/static/app.js?v=20261106_1"></script>
+</body>
+</html>

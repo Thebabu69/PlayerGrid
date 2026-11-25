@@ -1,0 +1,20 @@
+id: rcw1-player
+role: Player Integrator
+branch: rcw1/hybrid-roomcards
+todos:
+  - rcw1-launcher-integration
+  - rcw1-player-inbox-consumer
+owner: team/player
+commands:
+  - "py -3 src/player/__main__.py --roomcards-only"
+  - "python -m py_compile src/**/*.py"
+artifacts:
+  - src/player/__main__.py
+  - changes to PlayerGridFlet inbox consumer
+estimate: 4h
+depends_on:
+  - rcw1-backend-api
+description: |
+  Add launcher support to start the backend API and open the Roomcards web UI with PyWebView.
+  Ensure PlayerGrid consumes ROOMCARDS_INBOX_FILE atomically and respects heartbeat.
+contact: "@player"

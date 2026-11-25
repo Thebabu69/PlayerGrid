@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-072424-f27bc3bf",
+  "channel": "coordinator",
+  "recipient": "planner",
+  "task": "Ergänze ausschließlich den direkten dokumentarischen Nachweis der fehlenden-Aufnahmedatei-Negativprobe zur Close-Lane: fehlendes output_file bzw. fehlende Datei meldet sichtbar Fehler, startet keinen Fensterabschluss und setzt Shutdown zurück. Passe nur die drei aktiven Statusdokumente an, wenn nötig; externe Roomcards/Flet/Live/DIST2-Grenzen offen lassen.",
+  "write_scope": [
+    "docs/active/"
+  ],
+  "forbidden": "Keine src/tests ändern; keine externe Abnahme schließen; keine allgemeinen Planpunkte verändern.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:24:24+00:00",
+  "handoff_id": "handoff-1e8b198b8727",
+  "updated_at": "2026-11-09T07:26:56+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-055201-30f7c8d6",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "Hover-Churn, Abort/Cleanup, PreviewStreamerGuard und Preview-Tab ohne Reload prüfen und nur belegte Lifecycle-Fixes umsetzen.",
+  "write_scope": [
+    "src/roomcards/"
+  ],
+  "forbidden": "Keine Tests oder Doku ändern; keine externen Live-Abnahmen simulieren.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:52:01+00:00",
+  "handoff_id": "handoff-884215913073",
+  "updated_at": "2026-11-07T05:56:47+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-055201-1e6b2533",
+  "channel": "coordinator",
+  "recipient": "planner",
+  "task": "Automatische Nachweise und offene echte Flet-/Live-/Clean-Windows-/DIST2-Grenzen dokumentieren; keine simulierte Abnahme als erledigt markieren.",
+  "write_scope": [
+    "docs/active/"
+  ],
+  "forbidden": "Keine Produktivcode- oder Teständerungen.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:52:01+00:00",
+  "handoff_id": "handoff-3d4fd68dec94",
+  "updated_at": "2026-11-07T05:58:12+00:00"
+}

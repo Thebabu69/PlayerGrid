@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-072136-86e86f9b",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Ergänze einen fokussierten Red-Test für den nachgewiesenen, eng gekoppelten Keep/Delete-Close-Fehler: Bei fehlendem output_file oder fehlenden Aufnahme-Dateien meldet _keep_or_delete_pending_recording_async sichtbar Fehler; der bestätigte Close-Pfad darf dann _finish_closing_window nicht ausführen und muss _shutdown_started zurücksetzen. Keine src- oder docs-Änderungen. Test vor Produktivfix ausführen und roten Nachweis liefern.",
+  "write_scope": [
+    "tests/"
+  ],
+  "forbidden": "Keine Produktiv- oder Dokumentationsdateien ändern; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:21:36+00:00",
+  "handoff_id": "handoff-7d83da866a8e",
+  "updated_at": "2026-11-09T07:22:21+00:00"
+}

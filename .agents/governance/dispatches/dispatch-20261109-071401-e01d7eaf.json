@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-071401-e01d7eaf",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Unabhängige Green-Verifikation der Fixes aus dispatch-20261109-071250-1b54ed07. Führe die Red-Tests tests/player/test_active_recording_close_regression.py und tests/runtime/test_settings_additional.py aus; prüfe, dass die Dateifinalisierung vor Close beginnt, Dispatcher-Fehler sichtbar und ohne synchronen Fallback bleibt, und 'false' korrekt normalisiert wird. Führe danach angemessene betroffene Tests aus. Keine src- oder docs-Änderungen.",
+  "write_scope": [
+    "tests/"
+  ],
+  "forbidden": "Keine Produktiv- oder Dokumentationsdateien ändern; keine reale Flet-/Live-/Desktop-/DIST2-Abnahme behaupten.",
+  "model": "inherit",
+  "status": "blocked",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:14:01+00:00",
+  "handoff_id": "handoff-a14a02e0b1f5",
+  "updated_at": "2026-11-09T07:14:53+00:00"
+}

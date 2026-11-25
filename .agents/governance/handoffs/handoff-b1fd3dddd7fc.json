@@ -1,0 +1,19 @@
+{
+  "id": "handoff-b1fd3dddd7fc",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-071840-cdb1b4f3",
+  "sender": "planner",
+  "status": "done",
+  "evidence": [
+    "Aktualisiert: docs/active/TODO.md, docs/active/UMSETZUNGSPLAN.md, docs/active/RECENT_CHANGES.md.",
+    "Nachweise: Red 4 failed/37 passed; fokussiert 41, 30 und 3 passed; 2026-11-09 kanonischer Lauf mit vier CHECKPOINT PASS.",
+    "Externe Flet/live/desktop/DIST2- und die angeforderten Roomcards-Grenzen bleiben ausdrücklich offen."
+  ],
+  "changed_files": [
+    "docs/active/TODO.md",
+    "docs/active/UMSETZUNGSPLAN.md",
+    "docs/active/RECENT_CHANGES.md"
+  ],
+  "notes": "Nur direkt betroffene aktive Dokumentation aktualisiert.",
+  "created_at": "2026-11-09T07:19:44+00:00"
+}

@@ -1,0 +1,18 @@
+id: rcw1-docs
+role: Docs / Release
+branch: rcw1/hybrid-roomcards
+todos:
+  - rcw1-docs-pr
+owner: team/docs
+commands:
+  - "update docs/plan_rcw1_hybrid_architecture.md"
+  - "create PR description and checklist"
+artifacts:
+  - docs/plan_rcw1_hybrid_architecture.md
+  - PR description
+estimate: 2h
+depends_on:
+  - rcw1-qa-tests
+description: |
+  Produce PR text, manual test steps, screenshots, and a merge checklist. Ensure reviewers know decisions and known failures.
+contact: "@docs"

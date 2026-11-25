@@ -1,0 +1,8 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (I8 - Silence-Detection):
+- Add a small helper to analyze audio tracks via ffmpeg (ffmpeg -af silencedetect) to detect long silence and emit events for trimming or alerts.
+- Implement as isolated helper in refactor/runtime/audio_utils.py with lazy ffmpeg resolution.
+Verifikation: py_compile + command string dry-run.
+Output: patch + commit.

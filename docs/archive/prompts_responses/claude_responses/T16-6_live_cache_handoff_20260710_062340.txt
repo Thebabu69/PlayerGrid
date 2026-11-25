@@ -1,0 +1,17 @@
+﻿Gut, ich habe jetzt genug Kontext. Zusammenfassung meines Verst├ñndnisses:
+
+**Ist-Zustand:** `download_settings.py` existiert nur noch in `alt/legacy_root/` (Legacy). Die aktive Inbox/Heartbeat-Infrastruktur lebt bereits in `refactor/runtime/settings.py` (`PLAYER_LINK_INBOX_DIR`, `DOWNLOAD_REQUEST_INBOX_DIR`, `MAIN_APP_HEARTBEAT_FILE` + Read/Write-Helper). Es gibt noch **kein** DVR/Live-Cache-Feature im aktiven Code ÔÇö das ist reine Neuentwicklung (vgl. `docs/prompts/I6_dvr_clip_buffer.txt`, ebenfalls noch nicht umgesetzt).
+
+**Mein Plan:**
+1. Neues Modul `refactor/runtime/dvr_handoff.py` mit einer kleinen API:
+   - `stage_growing_file(source_path, final_name) -> Path`: Recorder schreibt in eine temp/staging-Datei (z.B. `*.part` im selben Dateisystem wie das Zielverzeichnis, damit `os.replace` atomar bleibt).
+   - `publish_handoff(staged_path, target_path)`: atomarer `os.replace()` von Staging- zu Zieldatei, sobald ein Segment/Chunk abgeschlossen ist.
+   - `write_handoff_heartbeat(...)` / `read_handoff_heartbeat(...)`: analog zu `touch_main_app_heartbeat`/`read_main_app_heartbeat`, aber f├╝r den DVR-Recorder-Prozess, damit der Player wei├ƒ, dass der Recorder noch aktiv schreibt und welches File aktuell g├╝ltig ist.
+   - Nutzung des bestehenden `DATA_DIR`-Inbox-Patterns aus `settings.py` f├╝r die Handoff-Benachrichtigung (Player pollt Inbox/Heartbeat statt die Datei direkt w├ñhrend des Schreibens zu ├Âffnen).
+2. Kein Multipart n├Âtig, da `os.replace()` auf Windows/NTFS f├╝r Dateien im selben Volume atomar ist ÔÇö das deckt "atomic rename" ab; ich vermeide unn├Âtige Komplexit├ñt (kein echtes Multipart-Upload-Protokoll, das w├ñre Scope-Creep f├╝r ein lokales Filesystem-Handoff).
+3. `py_compile`-Check auf die neue Datei plus betroffene bestehende Dateien.
+4. Testplan (manuell beschrieben, keine automatisierten Tests ohne R├╝cksprache, da dies reine Neuentwicklung ohne bestehenden Call-Site ist).
+
+**Frage vor Ausf├╝hrung:** Soll ich das neue Modul als eigenst├ñndige Datei `refactor/runtime/dvr_handoff.py` anlegen (noch ohne Integration in `player_recording_mixin.py`, da DVR-Recording selbst laut Code noch nicht existiert), oder erwartest du, dass ich es direkt an eine bestehende Aufnahme-Funktion in `player_recording_mixin.py` anbinde?
+
+Effort-Empfehlung: **medium** (neues Modul, 1 Datei, kein bestehender Bug, aber Architekturentscheidung zum Handoff-Pattern).

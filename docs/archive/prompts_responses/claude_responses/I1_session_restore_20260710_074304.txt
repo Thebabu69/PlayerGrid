@@ -1,0 +1,16 @@
+﻿Verstanden. Ich fasse die Aufgabe zusammen:
+
+**Ziel:** Session-Restore f├╝r offene Player-Karten ÔÇô beim Schlie├ƒen wird die Liste der aktiven Quellen (Sources) inkl. Wiedergabeposition/Status persistiert; beim n├ñchsten Start werden sie automatisch wiederhergestellt.
+
+**Geplanter Ansatz** (folgt dem bestehenden Muster f├╝r `completed_downloads` in `player_settings_mixin.py`):
+1. `refactor/runtime/settings.py`: neue Funktionen `load_session_cards()` / `save_session_cards()`, persistiert in `.session_cards.json` (Liste aus `source`, `original_src`, `position_ms`, `playing`, `volume`, `muted`).
+2. `player_settings_mixin.py`: `_serialize_session_cards()` + `_persist_session_cards()` (analog zu `_persist_completed_downloads`) und `_restore_session_cards()`, das beim Start `add_sources()` mit den gespeicherten Quellen aufruft und danach die Player-States in die neuen Entries schreibt.
+3. `player_window_mixin.py`: `_persist_session_cards()` in `_persist_runtime_settings()` (wird bereits beim `close_window` aufgerufen) einh├ñngen.
+4. `player_grid.py`: Restore-Aufruf im `__init__`, nur wenn `player_only_mode=False` und keine `initial_sources` ├╝bergeben wurden (damit CLI-Argumente Vorrang behalten).
+5. `py_compile`-Verifikation der ge├ñnderten Dateien.
+
+**Constraints:** keine neuen Dependencies, deutsche UI-Texte bleiben unver├ñndert (kein UI-Text betroffen), bestehendes Verhalten bei `player_only_mode` und CLI-Quellen bleibt unver├ñndert.
+
+**Effort-Level:** medium (Feature ├╝ber 3 Dateien, bekanntes Muster als Vorlage vorhanden).
+
+Soll ich so fortfahren?

@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-071616-f2df0cc0",
+  "channel": "coordinator",
+  "recipient": "auditor",
+  "task": "Prüfe den aktuellen Diff der Keep/Delete-Close- und Settings-Bool-Lane auf Auftragstreue, Mixin-MRO, nicht-blockierenden UI-Thread, deutsche sichtbare Statusmeldungen, Settings-Integrität und Testqualität. Keine Änderungen vornehmen.",
+  "write_scope": [
+    ".agents/governance/"
+  ],
+  "forbidden": "Keine Produktiv-, Test- oder Dokumentationsdateien ändern; keine reale externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:16:16+00:00",
+  "handoff_id": "handoff-7afe70bed74c",
+  "updated_at": "2026-11-09T07:18:40+00:00"
+}

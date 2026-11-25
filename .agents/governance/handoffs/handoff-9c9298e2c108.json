@@ -1,0 +1,14 @@
+{
+  "id": "handoff-9c9298e2c108",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-073053-34c684b6",
+  "sender": "auditor",
+  "status": "blocked",
+  "evidence": [
+    "Final auditor found a medium reentrancy issue: repeated close_window calls can schedule duplicate confirmed-recording finalization and teardown.",
+    "Documentation test path was verified correct; no other review blocker reported."
+  ],
+  "changed_files": [],
+  "notes": "Requires a focused duplicate-close regression before final handoff.",
+  "created_at": "2026-11-09T07:32:09+00:00"
+}

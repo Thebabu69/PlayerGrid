@@ -1,0 +1,18 @@
+{
+  "id": "handoff-3d4fd68dec94",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-055201-1e6b2533",
+  "sender": "planner",
+  "status": "done",
+  "evidence": [
+    "TODO.md, UMSETZUNGSPLAN.md und RECENT_CHANGES.md trennen automatische Browser-Verifikation von offenen echten Flet-/Live-Media-/Clean-Windows-Abnahmen.",
+    "Dokumentationsstatus nennt den exakten Browserlauf, Syntaxprüfungen, pytest-Ergebnis und git diff --check."
+  ],
+  "changed_files": [
+    "docs/active/TODO.md",
+    "docs/active/UMSETZUNGSPLAN.md",
+    "docs/active/RECENT_CHANGES.md"
+  ],
+  "notes": "Keine externe oder simulierte Abnahme als erledigt markiert.",
+  "created_at": "2026-11-07T05:58:12+00:00"
+}

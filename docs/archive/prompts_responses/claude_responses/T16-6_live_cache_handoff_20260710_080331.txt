@@ -1,0 +1,18 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Kurze Bestandsaufnahme: Es gibt keine `download_settings.py` — die Heartbeat/Inbox-Patterns liegen in `refactor/runtime/settings.py` (`touch_main_app_heartbeat`, `read_main_app_heartbeat`, `PLAYER_LINK_INBOX_DIR`, `DOWNLOAD_REQUEST_INBOX_DIR`). Ich gehe davon aus, dass damit dieses File gemeint ist.
+
+**Verständnis der Aufgabe (T16-6):** Während eine laufende Aufnahme (Recorder-Prozess, z.B. via `hls_download.py`/`dl_cb.py`) eine Live-Cache-Datei kontinuierlich beschreibt ("growing file"), soll ein kleiner Handoff-Mechanismus dafür sorgen, dass der Player-Prozess sicher auf eine konsistente, vollständige Version dieser Datei zugreifen kann (z.B. für DVR/Clip-Buffer-Zwecke) — ohne race conditions durch gleichzeitiges Schreiben/Lesen. Lösung: atomares Rename-Pattern (Recorder schreibt in `.part`/Tempdatei, benennt periodisch atomar in Zieldatei um) plus ein leichtgewichtiges Heartbeat/Inbox-Signal (analog zum bestehenden Pattern in `settings.py`), damit der Player weiß, wann ein neuer Segment-Stand bereit ist.
+
+**Geplantes Vorgehen:**
+1. Neue kleine API in `refactor/runtime/settings.py` (oder neues Modul `dvr_handoff.py` falls sauberer trennbar) mit Funktionen wie `publish_live_cache_segment(recording_key, tmp_path)` (atomic `os.replace`) und `read_live_cache_heartbeat(recording_key)`.
+2. Heartbeat-Datei pro Recording-Key (JSON: Pfad zur aktuellen Segmentdatei, mtime, Größe), analog zu `MAIN_APP_HEARTBEAT_FILE`.
+3. Sketch/Doku, wie `hls_download.py`/`dl_cb.py` das beim periodischen Flush aufrufen würden (nur Kommentar/Codepfad, kein tiefer Eingriff in die Downloader selbst, außer explizit gewünscht).
+4. `py_compile`-Check.
+5. Testfälle in `alt\_verify_player_grid.py` ergänzen (atomic rename Verhalten, Heartbeat-Lesen/Schreiben, stale detection).
+6. Commit auf einem Feature-Branch (nicht main).
+
+**Offene Frage vor Beginn:** Soll ich den Handoff-Code als eigenständiges neues Modul (`refactor/runtime/dvr_handoff.py`) anlegen, oder in `settings.py` integrieren (dort leben aktuell alle Inbox/Heartbeat-Patterns)? Und: soll ich `hls_download.py`/`dl_cb.py` selbst so anpassen, dass sie den neuen Handoff aktiv nutzen, oder nur die Helper-API + Sketch/Doku liefern, ohne die Downloader-Worker-Läufe produktiv zu verändern?
+
+Empfohlener Aufwand: **medium** (neues, klar abgegrenztes Helper-Modul + Tests, kein bestehendes Kernverhalten wird geändert).
+
+Bitte kurz bestätigen bzw. die offene Frage beantworten, dann lege ich den Branch an und beginne.

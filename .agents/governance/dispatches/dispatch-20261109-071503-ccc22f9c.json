@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-071503-ccc22f9c",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Aktualisiere ausschließlich die zwei veralteten verify_player_grid-Tests für bestätigte Aufnahmen beim Close: deren Test-Page erzwingt derzeit run_task-Fehler, erwartet aber danach den jetzt ausdrücklich verbotenen synchronen Fallback. Modelliere im positiven Fall einen tatsächlich planenden Dispatcher und warte den Task ab; behalte den fehlenden/fehlschlagenden Dispatcher als separaten negativen Test in tests/player/test_active_recording_close_regression.py. Führe erst den betreffenden Verifier gegen die alte Erwartung rot aus, passe danach nur Tests an und führe den vollständigen Verifier aus.",
+  "write_scope": [
+    "tests/"
+  ],
+  "forbidden": "Keinen src- oder docs-Code ändern; keine Assertion abschwächen; keine reale externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:15:03+00:00",
+  "handoff_id": "handoff-da636b454441",
+  "updated_at": "2026-11-09T07:16:16+00:00"
+}

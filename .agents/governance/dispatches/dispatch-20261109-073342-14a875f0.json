@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-073342-14a875f0",
+  "channel": "coordinator",
+  "recipient": "planner",
+  "task": "Ergänze ausschließlich den belegten Duplicate-Close-Nachweis zur bestehenden Keep/Delete-Close-Dokumentation: zweiter Close während asynchroner Finalisierung wird ignoriert, genau eine Finalisierung/Teardown; 6 gezielte Tests grün. Keine externen Grenzen schließen und keine anderen Statuspunkte ändern.",
+  "write_scope": [
+    "docs/active/"
+  ],
+  "forbidden": "Keine src/tests ändern; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:33:42+00:00",
+  "handoff_id": "handoff-e09fdb39b000",
+  "updated_at": "2026-11-09T07:36:23+00:00"
+}

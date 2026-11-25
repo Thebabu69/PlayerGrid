@@ -1,0 +1,9 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (E3 - tkinter → Flet AlertDialog/FilePicker):
+- Lies refactor/player/player_dialogs_mixin.py, identifiziere tkinter-basierte Dialog-Funktionen.
+- Ersetze sie durch Flet-Implementationen (ft.AlertDialog, ft.FilePicker) wie im Runbook beschrieben.
+- Entferne tkinter-Imports nur wenn sichergestellt ist, dass nichts anderes abhängt.
+Verifikation: python -m py_compile refactor/player/player_dialogs_mixin.py refactor/player/__main__.py
+Output: diff + commit commands (Co-authored-by). Antworten auf Deutsch.

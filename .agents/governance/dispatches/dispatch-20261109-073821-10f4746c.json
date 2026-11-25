@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-073821-10f4746c",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "Korrigiere ausschließlich die belegte Sichtbarkeit von Close-Fehlern in PlayerWindowMixin: Dispatcher fehlt/fehlschlägt sowie asynchrone Finalisierung mit fehlender/fehlerhafter Aufnahme müssen nach Statussetzung defensiv page.update() aufrufen, ohne Close oder Sync-Fallback. Zentralisiere nur wenn dies Duplizierung reduziert; keine tests/docs.",
+  "write_scope": [
+    "src/"
+  ],
+  "forbidden": "Keine tests/docs ändern; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "running",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:38:21+00:00",
+  "handoff_id": null,
+  "updated_at": "2026-11-09T07:38:21+00:00"
+}

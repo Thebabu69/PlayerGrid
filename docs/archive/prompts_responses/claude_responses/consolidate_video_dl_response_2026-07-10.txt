@@ -1,0 +1,16 @@
+Ergebnis der Prüfung — **keine Änderungen nötig**, die Aufgabe ist bereits erledigt:
+
+**Alle geforderten Funktionen sind bereits vorhanden und exportiert:**
+- `sidx.py`: `parse_byte_range`, `parse_sidx_data` ✓
+- `extractor.py`: `extract_video_id`, `fetch_youtubei_player_response`, `extract_ranges_from_player_response`, `fetch_and_parse_sidx`, `select_best_format_with_ytdlp`, `get_video_info_with_ytdlp`, `build_range_headers_for_chunks`, `download_chunks_parallel` ✓ (plus zusätzlich `download_and_merge_audio_video`, `download_stream_using_sidx`, `YouTubeHostAdapter`, `get_host_adapter`)
+- `hls.py`: `parse_hls_manifest_from_text`, `parse_hls_manifest_from_url`, `detect_drm_in_hls`, `select_best_variant`, `get_variant_segments`, `download_segments_parallel`, `transmux_with_ffmpeg`, `download_hls` ✓
+- `host_adapter.py`: `HostAdapter`, `HostAdapterRegistry` ✓
+- `cli.py`: `main()` ✓
+- `__init__.py`: exportiert die relevanten Symbole, ohne bestehende runtime-Namen zu überschreiben ✓
+- Lazy Imports für `requests`/`m3u8`/`yt_dlp` bereits via `_require_requests()`, `_require_m3u8()`, `_require_yt_dlp()` und `_lazy.py:require_module()` implementiert (siehe auch die letzten drei Commits im Log: „video_dl.hls: lazy-import requests and m3u8“, „video_dl.extractor: lazy-import requests and yt_dlp“, „add shared lazy-import helper“) ✓
+
+**Verifikation:**
+- `python -m compileall -q refactor/runtime/video_dl refactor/runtime/dl_video_dl.py` → kein Fehler.
+- `_verify_player_grid.py` → 33 Fehlschläge, aber alle betreffen `player_grid`/`roomcards`/UI‑Mocks (z. B. `ft.ScrollMode.AUTO` fehlt im Flet‑Mock, `tab_active_text` fehlt, `_open_download_source_in_player` fehlt). Keiner der Fehler bezieht sich auf `video_dl`‑Module — das sind vorbestehende Probleme in diesem Branch, unabhängig vom Prompt‑Auftrag.
+
+Fazit: Keine Änderungen nötig. Prompt ausgeführt und geprüft; Ausgabe hier gespeichert.

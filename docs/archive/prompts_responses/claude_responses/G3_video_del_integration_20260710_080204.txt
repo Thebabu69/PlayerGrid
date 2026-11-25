@@ -1,0 +1,11 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Der HLS-Zweig (`runner="video_dl"`) ist bereits vollständig verdrahtet — `player_download_mixin.py` ruft `_start_video_dl_process` auf, der lazy imports korrekt nutzt (`_lazy.py:require_module`, keine Netzwerkaufrufe beim Import).
+
+Was ich in `extractor.py` sehe, ist ungenutzt: die yt-dlp-basierten Funktionen (`select_best_format_with_ytdlp`, `get_video_info_with_ytdlp`, `YouTubeHostAdapter`) werden nur von `video_dl/cli.py` (Standalone-CLI) aufgerufen, aber nirgends aus `download_strategy.py` oder dem Player-Download-Flow erreicht — es gibt aktuell keine Strategie, die generische yt-dlp-Video-URLs (YouTube etc.) über `extractor.py` statt über `dl_cb` (den bestehenden yt-dlp/ffmpeg-Recorder-Pfad) auflöst.
+
+Bevor ich etwas ändere: Was genau soll "integriert" werden?
+
+1. Soll ich `extractor.py`'s `get_host_adapter`/`YouTubeHostAdapter` in `download_strategy.py` als neue Strategie (z.B. für YouTube-URLs) einbinden, sodass der Player-Download-Flow sie nutzt?
+2. Oder ging es nur um Verifikation, dass die Lazy-Imports (bereits vorhanden) korrekt sind — also kein Code-Change nötig, nur `py_compile` + Doku-Commit?
+
+Die aktuelle Aufgabenbeschreibung ist mir zu unspezifisch, um zwischen diesen sehr unterschiedlichen Scopes zu entscheiden. Welche Variante meinst du?

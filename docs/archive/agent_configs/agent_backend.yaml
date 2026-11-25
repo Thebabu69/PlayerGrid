@@ -1,0 +1,18 @@
+id: rcw1-backend
+role: Backend Engineer
+branch: rcw1/hybrid-roomcards
+todos:
+  - rcw1-backend-api
+owner: team/backend
+commands:
+  - "py -3 -m pytest tests/web_api"
+  - "py -3 src/roomcards/web_api.py"
+artifacts:
+  - src/roomcards/web_api.py
+  - tests/web_api_test.py
+estimate: 4h
+depends_on: []
+description: |
+  Implement the Roomcards REST API (GET /api/rooms, POST /api/open-room, GET /api/download-dir).
+  Provide configurable port, clear error codes, and unit tests using Flask test_client.
+contact: "@backend"

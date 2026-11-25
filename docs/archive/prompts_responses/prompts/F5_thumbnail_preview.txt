@@ -1,0 +1,7 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (F5 - Thumbnail-Vorschau):
+- Ergänze in player card UI einen optionalen Thumbnail-Preview (ft.Image) vor dem Start der Wiedergabe.
+- Thumbnail-URL kann aus room metadata oder first-frame-extractor placeholder stammen.
+Verifikation: py_compile + patch + commit.

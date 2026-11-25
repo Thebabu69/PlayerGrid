@@ -1,0 +1,16 @@
+{
+  "id": "handoff-7d83da866a8e",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-072136-86e86f9b",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    ".\\.venv\\Scripts\\python.exe -m pytest tests\\player\\test_active_recording_close_regression.py -v -> 2 failed, 3 passed before source changes.",
+    "Missing output_file and missing path set German error status but still invoked _finish_closing_window; the test asserts no close and _shutdown_started=False."
+  ],
+  "changed_files": [
+    "tests/player/test_active_recording_close_regression.py"
+  ],
+  "notes": "Headless scheduler-backed regression only; no external acceptance.",
+  "created_at": "2026-11-09T07:22:21+00:00"
+}

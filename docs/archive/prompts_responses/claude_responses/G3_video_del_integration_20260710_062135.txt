@@ -1,0 +1,11 @@
+﻿Best├ñtigt: `requests`, `yt_dlp`, `m3u8` werden beim Import von `refactor.runtime.video_dl` nicht geladen ÔÇô Lazy Import funktioniert.
+
+Ergebnis: Die G3-Integration (video-del helper APIs mit Player-Download-Flow) ist bereits vollst├ñndig vorhanden im Code:
+
+- `download_strategy.py` klassifiziert `hls_master`-Quellen mit `runner="video_dl"`.
+- `player_download_mixin.py::_start_video_dl_process` startet den Worker-Prozess via `--run-video-dl --master-url ... --output-file ...`.
+- `__main__.py` behandelt `--run-video-dl` und ruft `refactor.runtime.dl_video_dl.run_video_dl_download`.
+- `dl_video_dl.py` ÔåÆ `video_dl.hls.download_hls`, die intern `_require_requests()/_require_yt_dlp()/_require_m3u8()` (lazy) nutzt.
+- `py_compile` ├╝ber alle betroffenen Dateien erfolgreich, und ein Laufzeit-Check best├ñtigt: kein `requests`/`yt_dlp`/`m3u8` wird beim reinen Import geladen.
+
+Es gibt keine ausstehende Code├ñnderung zu committen ÔÇö der Arbeitsbaum zeigt f├╝r diese Dateien keine Diffs (`git status` zu Beginn zeigte keine ├änderungen an `refactor/runtime/video_dl/*`, `player_download_mixin.py`, `download_strategy.py`, `dl_video_dl.py`). Soll ich trotzdem etwas Konkretes erg├ñnzen (z.B. Tests in `_verify_player_grid.py` f├╝r den video_dl-Pfad), oder war die Aufgabe prim├ñr eine Verifikation des bestehenden Zustands?

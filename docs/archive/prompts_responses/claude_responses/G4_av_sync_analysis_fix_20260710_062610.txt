@@ -1,0 +1,1 @@
+﻿Kurzer Hinweis, bevor ich den Edit erneut ansto├ƒe: Der Import-Edit hat einen Permission-Prompt ausgel├Âst, den du noch best├ñtigen musst. Soll ich fortfahren (Best├ñtigung im Dialog erforderlich), oder m├Âchtest du den vorgeschlagenen Patch erst als Diff-Text sehen, bevor ich ihn anwende?

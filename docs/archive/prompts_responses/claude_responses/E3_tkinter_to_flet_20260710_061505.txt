@@ -1,0 +1,28 @@
+﻿Ich habe genug gesehen, um die Tragweite einzusch├ñtzen ÔÇö und die ist gr├Â├ƒer als ein reiner Dialog-Austausch.
+
+**Befund:**
+
+In `player_dialogs_mixin.py` gibt es zwei Kategorien von tkinter-Code:
+
+1. **Bereits Flet-basiert** (nichts zu tun): `open_record_dialog`, `open_roomcards_dialog`, `add_link_from_dialog` etc. nutzen schon `ft.AlertDialog` / `self._show_dialog`.
+2. **Echtes tkinter** (zu ersetzen): `pick_local_files` (tkinter `filedialog`), `_prompt_single_line`, `_prompt_multi_line`, `_prompt_history_selection`, `_confirm_duplicate`, `_attach_text_context_menu`.
+
+Das Problem: Diese tkinter-Funktionen sind **synchron blockierend** ÔÇö sie starten eine eigene `tk.mainloop()` und geben den Wert direkt als Funktionsergebnis zur├╝ck. Flet-Dialoge (`ft.AlertDialog`, `ft.FilePicker`) funktionieren dagegen **nur async/callback-basiert** ÔÇö sie k├Ânnen keinen Wert synchron zur├╝ckgeben, ohne die Flet-Event-Loop zu blockieren.
+
+Das betrifft die Aufrufer ├╝ber Dateigrenzen hinweg:
+- `_confirm_duplicate` wird in `player_recording_mixin.py:148` und `player_download_mixin.py:1362` **synchron mitten in einer laufenden Funktion** aufgerufen (`_start_recording_process` macht danach noch `_create_recorder_process(...)`). F├╝r Flet m├╝sste dieser Ablauf auf Callback/Continuation umgebaut werden.
+- `pick_local_files` wird aus `player_render_mixin.py:458` als `on_click`-Handler aufgerufen ÔÇö hier ist die Umstellung auf `ft.FilePicker` unkompliziert (Callback-Pattern passt bereits).
+
+Das betrifft **>3 Dateien und eine Architekturentscheidung** (synchron ÔåÆ async Callback-Fluss bei Duplicate-Best├ñtigung). Laut CLAUDE.md-Vorgabe brauche ich daf├╝r einen Plan als `docs/plan_e3_tkinter_to_flet.md`, bevor ich anfange.
+
+**Vorschlag f├╝r den Plan:**
+1. `pick_local_files`: tkinter `filedialog` ÔåÆ `ft.FilePicker` (einfach, Callback bereits passend).
+2. `_prompt_single_line` / `_prompt_multi_line`: ÔåÆ `ft.AlertDialog` mit `ft.TextField`, Ergebnis ├╝ber Callback an bestehende Aufrufer (`open_link_dialog`, `open_multi_dialog`, `open_file_dialog`) ÔÇö deren Body wird zu einem `on_click`-Callback statt `if value := ...`.
+3. `_prompt_history_selection`: ÔåÆ `ft.AlertDialog` mit Checkbox-Liste, Callback f├╝r Auswahl.
+4. `_confirm_duplicate`: ÔåÆ `ft.AlertDialog` mit Ja/Nein; `_start_recording_process` muss in zwei Teile gesplittet werden (Vorpr├╝fung + Fortsetzung als Callback), da der Rest der Logik nicht mehr synchron danach laufen kann. Betrifft `player_recording_mixin.py` und `player_download_mixin.py`.
+5. `_attach_text_context_menu`: entf├ñllt ersatzlos (Flet `TextField` hat eingebautes Kontextmen├╝).
+6. tkinter-Imports entfernen, sobald alle Nutzungen weg sind.
+
+**Effort-Empfehlung:** hoch ÔÇö unbekannte Verzweigungen in `_start_recording_process`/`_create_recorder_process`, Architektur├ñnderung des Kontrollflusses, >3 Dateien betroffen.
+
+Soll ich diesen Plan so anlegen und dann Schritt f├╝r Schritt (mit Best├ñtigung nach jedem Schritt) umsetzen?

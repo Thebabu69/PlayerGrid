@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-055643-98042aff",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Echte Browser-Verifikation des Preview-Hover-Lifecycles: kurzer Hover wird abgebrochen, stabile Preview startet, mouseleave bereinigt, erneuter Start ohne Reload.",
+  "write_scope": [
+    "tests/verify_web_ui.py"
+  ],
+  "forbidden": "Keinen src/Produktivcode ändern; keine Live-Media-Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:56:43+00:00",
+  "handoff_id": "handoff-40514dfd7e4c",
+  "updated_at": "2026-11-07T05:56:51+00:00"
+}

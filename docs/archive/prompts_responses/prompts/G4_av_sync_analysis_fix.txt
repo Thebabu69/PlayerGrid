@@ -1,0 +1,11 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (G4 - av-sync Analyse + Fix):
+- Analysiere player playback pipeline (room_playback.py, player card jitter). Reproduziere root cause hypotheses and propose small fixes (buffering, timestamp alignment).
+- Provide patch suggestions, not full rewrite.
+Zieldateien (Pflicht, vor Ausführung per Glob/Read prüfen):
+- refactor/player/room_playback.py
+- refactor/player/player_render_mixin.py
+Verifikation: py_compile + suggested test steps.
+Hinweis: Vor Ausführung auf Struktur gemäß docs/prompts/_TEMPLATE.md heben (Blöcke A–E ergänzen).

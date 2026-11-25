@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>PlayerGrid Mockup - Playerkarte & WebUI Detailvergleich</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: #0B0F19; color: #F8FAFC; width: 1400px; height: 950px; overflow: hidden; display: flex; flex-direction: column; padding: 12px; gap: 14px; }
+
+  .section-title {
+    font-size: 13px; font-weight: 700; color: #38BDF8; letter-spacing: 0.5px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1E293B; padding-bottom: 4px;
+  }
+  .section-title span.sub { font-size: 11px; color: #94A3B8; font-weight: 400; text-transform: none; }
+
+  /* ───────────────────────────────────────────────────────────── */
+  /* BEREICH 1: DIE MODERNE PLAYER-KARTE (Vergleich Normal vs. Hover / Audio) */
+  /* ───────────────────────────────────────────────────────────── */
+  .player-section {
+    display: flex; gap: 14px;
+  }
+  .card-container-outer {
+    flex: 1; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card-label { font-size: 11px; font-weight: 600; color: #E2E8F0; }
+
+  .player-card-demo {
+    height: 310px; background: #020617; border-radius: 8px; position: relative; overflow: hidden;
+    border: 1.5px solid #334155; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  }
+  .player-card-demo.audio-active {
+    border-color: #10B981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+  }
+
+  /* Sanfter Verlauf oben statt hartem schwarzen Balken */
+  .card-top-gradient {
+    position: absolute; top: 0; left: 0; right: 0; height: 48px;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.4) 60%, transparent 100%);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px; z-index: 10;
+  }
+  .top-left-info { display: flex; align-items: center; gap: 6px; }
+  .badge-pill {
+    padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 4px;
+  }
+  .badge-pill.rec { background: rgba(239, 68, 68, 0.3); border: 1px solid #EF4444; color: #FCA5A5; }
+  .badge-pill.stream { background: rgba(14, 165, 233, 0.3); border: 1px solid #0EA5E9; color: #BAE6FD; }
+  .audio-indicator-dot {
+    width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; cursor: pointer;
+  }
+  .audio-indicator-dot.active { background: rgba(16, 185, 129, 0.25); color: #10B981; border: 1px solid #10B981; }
+  .audio-indicator-dot.muted { background: rgba(255, 255, 255, 0.05); color: #64748B; border: 1px solid #334155; }
+  .card-title-text { font-size: 12px; font-weight: 700; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+
+  .top-right-actions { display: flex; gap: 4px; }
+  .btn-icon-top {
+    width: 22px; height: 22px; border-radius: 4px; background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1); color: #FFF; font-size: 11px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .btn-icon-top:hover { background: #38BDF8; color: #020617; }
+
+  /* Video Center (Simuliert) */
+  .card-video-mock {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #1E293B 0%, #090D16 100%);
+    color: #475569; font-size: 13px; font-weight: 500;
+  }
+
+  /* Sanfter Verlauf unten für Steuerleiste */
+  .card-bottom-gradient {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 46px;
+    background: linear-gradient(0deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.6) 65%, transparent 100%);
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 0 10px 6px; z-index: 10; gap: 4px;
+  }
+  /* Feiner Glow-Fortschrittsbalken */
+  .card-progress-track {
+    width: 100%; height: 3px; background: rgba(255, 255, 255, 0.15); border-radius: 2px; position: relative; cursor: pointer;
+  }
+  .card-progress-fill {
+    height: 100%; width: 55%; background: #EF4444; border-radius: 2px;
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+  }
+  .card-ctrls-row {
+    display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #94A3B8;
+  }
+  .ctrls-left { display: flex; align-items: center; gap: 8px; }
+  .ctrls-left button { background: none; border: none; color: #F8FAFC; cursor: pointer; font-size: 13px; }
+  .time-stamp { font-size: 10px; font-family: Consolas, monospace; color: #E2E8F0; }
+  .ctrls-right { display: flex; align-items: center; gap: 6px; }
+  .speed-pill-btn {
+    background: rgba(51, 65, 85, 0.7); border: 1px solid rgba(255,255,255,0.1); padding: 1px 6px;
+    border-radius: 4px; font-size: 9.5px; font-weight: 700; color: #F8FAFC; cursor: pointer;
+  }
+
+  /* ───────────────────────────────────────────────────────────── */
+  /* BEREICH 2: DAS NEUE ROOMCARDS WEB-UI (Toolbar & Roomcards) */
+  /* ───────────────────────────────────────────────────────────── */
+  .webui-section {
+    flex: 1; background: #0F172A; border: 1px solid #1E293B; border-radius: 8px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+  }
+
+  /* 1. Aufgeräumte Omnibox & Filter-Toolbar */
+  .webui-toolbar {
+    height: 44px; background: #162032; border-bottom: 1px solid #1E293B; padding: 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  /* Omnibox: Suche & #Tag vereint */
+  .omnibox {
+    width: 320px; height: 28px; background: #0B0F19; border: 1px solid #334155; border-radius: 6px;
+    display: flex; align-items: center; padding: 0 8px; gap: 6px;
+  }
+  .omnibox input {
+    background: transparent; border: none; outline: none; color: #F8FAFC; font-size: 11.5px; width: 100%;
+  }
+  .omnibox .tag-hint { font-size: 9px; color: #38BDF8; font-weight: 600; background: #1E293B; padding: 1px 4px; border-radius: 3px; }
+
+  .filter-pill-select {
+    height: 28px; background: #1E293B; border: 1px solid #334155; border-radius: 6px;
+    display: flex; align-items: center; padding: 0 8px; gap: 6px; font-size: 11px; color: #CBD5E1; cursor: pointer;
+  }
+  .filter-pill-select:hover { border-color: #38BDF8; color: #FFF; }
+
+  .quick-refresh-btn {
+    height: 28px; background: #0284C7; border: none; border-radius: 6px; padding: 0 10px;
+    color: #FFF; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px;
+  }
+  .quick-refresh-btn:hover { background: #38BDF8; color: #020617; }
+
+  /* 2. Sub-Tabs mit Counters */
+  .webui-subtabs {
+    height: 32px; background: #0F172A; border-bottom: 1px solid #1E293B; padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .subtabs-left { display: flex; align-items: center; gap: 6px; }
+  .w-tab {
+    padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 600; color: #94A3B8;
+    background: transparent; cursor: pointer;
+  }
+  .w-tab.active { background: #1E293B; color: #38BDF8; border: 1px solid #334155; }
+  .w-tab:hover:not(.active) { color: #FFF; }
+  .online-counter { font-size: 11px; color: #64748B; font-weight: 500; }
+
+  /* 3. Roomcard Grid */
+  .webui-grid {
+    flex: 1; padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; overflow-y: auto;
+  }
+  .web-roomcard {
+    background: #1E293B; border: 1px solid #334155; border-radius: 8px; overflow: hidden;
+    display: flex; flex-direction: column; position: relative; transition: all 0.2s ease;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  }
+  .web-roomcard:hover {
+    transform: translateY(-3px); border-color: #38BDF8; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+  }
+  .roomcard-thumb {
+    height: 125px; background: #020617; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* Schwebende Badges im Thumbnail */
+  .thumb-badge-live {
+    position: absolute; top: 6px; left: 6px; background: #EF4444; color: #FFF;
+    font-size: 8.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; z-index: 5;
+  }
+  .thumb-badge-viewers {
+    position: absolute; top: 6px; right: 6px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px);
+    color: #E2E8F0; font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 999px; z-index: 5;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .thumb-in-grid-badge {
+    position: absolute; bottom: 6px; left: 6px; background: rgba(16, 185, 129, 0.9);
+    color: #FFF; font-size: 8.5px; font-weight: 700; padding: 1px 6px; border-radius: 3px; z-index: 5;
+  }
+
+  /* Hover Quick Actions über dem Bild */
+  .thumb-hover-overlay {
+    position: absolute; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(2px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    opacity: 0; transition: opacity 0.2s ease; z-index: 6;
+  }
+  .web-roomcard:hover .thumb-hover-overlay { opacity: 1; }
+  .btn-quick-play {
+    background: #10B981; border: none; border-radius: 4px; padding: 4px 12px; color: #FFF;
+    font-size: 10.5px; font-weight: 700; cursor: pointer; width: 130px; text-align: center;
+  }
+  .btn-quick-play:hover { background: #059669; }
+  .btn-quick-record {
+    background: #0284C7; border: none; border-radius: 4px; padding: 4px 12px; color: #FFF;
+    font-size: 10.5px; font-weight: 700; cursor: pointer; width: 130px; text-align: center;
+  }
+  .btn-quick-record:hover { background: #0369A1; }
+
+  .roomcard-footer-info {
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; background: #1E293B;
+  }
+  .roomcard-name-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .roomcard-user { font-size: 12px; font-weight: 700; color: #F8FAFC; }
+  .star-fav { color: #F59E0B; cursor: pointer; font-size: 13px; }
+  .roomcard-tags-row {
+    display: flex; gap: 4px; overflow: hidden;
+  }
+  .mini-tag {
+    font-size: 9px; color: #94A3B8; background: #0F172A; padding: 1px 5px; border-radius: 3px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============================================================= -->
+  <!-- 1. BEREICH: OPTIMIERUNG DER PLAYER-KARTE (DESKTOP)            -->
+  <!-- ============================================================= -->
+  <div class="section-title">
+    <span>1. Player-Kachel Optimierungen</span>
+    <span class="sub">• Sanfter Farbverlauf statt hartem Kasten • Audio-Fokusrahmen • Kompakter Glow-Fortschrittsbalken</span>
+  </div>
+
+  <div class="player-section">
+    <!-- Slot 1: Audio Aktiv & Aufnahme -->
+    <div class="card-container-outer">
+      <div class="card-label">Kachel mit aktivem Audio-Fokus & Aufnahme (Emerald-Glow Rahmen)</div>
+      <div class="player-card-demo audio-active">
+        <div class="card-top-gradient">
+          <div class="top-left-info">
+            <div class="badge-pill rec">● AUFNAHME</div>
+            <div class="audio-indicator-dot active" title="Audio-Solo aktiv (Klick für Stumm)">🔊</div>
+            <span class="card-title-text">lana_lee</span>
+          </div>
+          <div class="top-right-actions">
+            <div class="btn-icon-top" title="Favorit">★</div>
+            <div class="btn-icon-top" title="In neuem Fenster">🪟</div>
+            <div class="btn-icon-top" title="Kachel schließen">✕</div>
+          </div>
+        </div>
+
+        <div class="card-video-mock">Live Video 1 (1080p 60fps)</div>
+
+        <div class="card-bottom-gradient">
+          <div class="card-progress-track">
+            <div class="card-progress-fill"></div>
+          </div>
+          <div class="card-ctrls-row">
+            <div class="ctrls-left">
+              <button title="Play/Pause">⏸</button>
+              <button title="Mute">🔊</button>
+              <span class="time-stamp" style="color:#FCA5A5;">● REC 01:14:22</span>
+            </div>
+            <div class="ctrls-right">
+              <span class="speed-pill-btn" title="Tempo">1.0x</span>
+              <button title="Vollbild (Doppelklick)">⛶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slot 2: Stumm / Stream (Dezenter Rahmen) -->
+    <div class="card-container-outer">
+      <div class="card-label">Kachel stummgeschaltet (Dezenter Dark-Slate Rahmen, Audio-Icon grau)</div>
+      <div class="player-card-demo">
+        <div class="card-top-gradient">
+          <div class="top-left-info">
+            <div class="badge-pill stream">STREAM</div>
+            <div class="audio-indicator-dot muted" title="Stumm (Klick für Audio-Solo)">🔇</div>
+            <span class="card-title-text">sweet_maya</span>
+          </div>
+          <div class="top-right-actions">
+            <div class="btn-icon-top" title="Favorit">★</div>
+            <div class="btn-icon-top" title="In neuem Fenster">🪟</div>
+            <div class="btn-icon-top" title="Kachel schließen">✕</div>
+          </div>
+        </div>
+
+        <div class="card-video-mock">Live Video 2 (1080p 60fps)</div>
+
+        <div class="card-bottom-gradient">
+          <div class="card-progress-track">
+            <div class="card-progress-fill" style="width:100%; background:#38BDF8; box-shadow:none;"></div>
+          </div>
+          <div class="card-ctrls-row">
+            <div class="ctrls-left">
+              <button title="Play/Pause">⏸</button>
+              <button title="Mute" style="color:#64748B;">🔇</button>
+              <span class="time-stamp">LIVE</span>
+            </div>
+            <div class="ctrls-right">
+              <span class="speed-pill-btn" title="Tempo">1.0x</span>
+              <button title="Vollbild (Doppelklick)">⛶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- 2. BEREICH: OPTIMIERUNG DER ROOMCARDS WEB-UI                  -->
+  <!-- ============================================================= -->
+  <div class="section-title" style="margin-top: 4px;">
+    <span>2. Roomcards Web-UI Optimierungen</span>
+    <span class="sub">• Omnibox (Suche & Tags vereint) • Hover-Schnellaktionen ([▶ Grid], [📥 Record]) • Badge "Im Grid aktiv"</span>
+  </div>
+
+  <div class="webui-section">
+    <!-- Schlanke Toolbar: Nur 1 Zeile statt vorher überladener Kästen -->
+    <div class="webui-toolbar">
+      <div class="omnibox">
+        <span style="color:#94A3B8; font-size:12px;">🔍</span>
+        <input type="text" placeholder="Modell, Thema oder #tag suchen...">
+        <span class="tag-hint">#tags</span>
+      </div>
+
+      <div class="filter-pill-select">
+        <span>Ethnie:</span> <strong style="color:#FFF;">Alle</strong> <span style="font-size:8px;">▾</span>
+      </div>
+
+      <div class="filter-pill-select">
+        <span>Sortierung:</span> <strong style="color:#FFF;">Zuschauer ↓</strong> <span style="font-size:8px;">▾</span>
+      </div>
+
+      <div class="filter-pill-select" style="margin-left:auto;">
+        <span>Auto-Refresh:</span> <strong style="color:#38BDF8;">15s</strong> <span style="font-size:8px;">▾</span>
+      </div>
+
+      <button class="quick-refresh-btn">⟳ Aktualisieren</button>
+    </div>
+
+    <!-- Sub-Tabs mit Zählern -->
+    <div class="webui-subtabs">
+      <div class="subtabs-left">
+        <div class="w-tab active">🔥 Beliebt (90)</div>
+        <div class="w-tab" style="color:#10B981;">📺 Live im Grid (2)</div>
+        <div class="w-tab" style="color:#F59E0B;">★ Favoriten (8)</div>
+        <div class="w-tab">🆕 Neu gestartet</div>
+      </div>
+      <div class="online-counter">1.240 Räume online • Geladen in 0.4s</div>
+    </div>
+
+    <!-- Roomcard Grid mit Hover-Schnellaktionen -->
+    <div class="webui-grid">
+      <!-- Karte 1: Bereits im Player aktiv -->
+      <div class="web-roomcard">
+        <div class="roomcard-thumb">
+          <div class="thumb-badge-live">● LIVE</div>
+          <div class="thumb-badge-viewers">👥 4.8k</div>
+          <div class="thumb-in-grid-badge">✓ Im Grid aktiv</div>
+          <div style="color:#475569; font-size:12px;">[Vorschaubild]</div>
+          <!-- Hover Schnellaktionen -->
+          <div class="thumb-hover-overlay">
+            <button class="btn-quick-play">▶ Im Grid fokussieren</button>
+            <button class="btn-quick-record">📥 Aufnahme starten</button>
+          </div>
+        </div>
+        <div class="roomcard-footer-info">
+          <div class="roomcard-name-row">
+            <span class="roomcard-user">lana_lee (22)</span>
+            <span class="star-fav">★</span>
+          </div>
+          <div class="roomcard-tags-row">
+            <span class="mini-tag">#latina</span>
+            <span class="mini-tag">#dancing</span>
+            <span class="mini-tag">#hd</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte 2: Mit Hover-Effekt simuliert -->
+      <div class="web-roomcard" style="border-color:#38BDF8; box-shadow:0 8px 20px rgba(56, 189, 248, 0.25);">
+        <div class="roomcard-thumb">
+          <div class="thumb-badge-live">● LIVE</div>
+          <div class="thumb-badge-viewers">👥 2.1k</div>
+          <div style="color:#475569; font-size:12px;">[Vorschaubild]</div>
+          <!-- Hover aktiv simuliert -->
+          <div class="thumb-hover-overlay" style="opacity:1;">
+            <button class="btn-quick-play">▶ Im Grid öffnen</button>
+            <button class="btn-quick-record">📥 Aufnahme starten</button>
+          </div>
+        </div>
+        <div class="roomcard-footer-info">
+          <div class="roomcard-name-row">
+            <span class="roomcard-user">sweet_maya (20)</span>
+            <span class="star-fav">★</span>
+          </div>
+          <div class="roomcard-tags-row">
+            <span class="mini-tag">#cosplay</span>
+            <span class="mini-tag">#new</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte 3: Normal -->
+      <div class="web-roomcard">
+        <div class="roomcard-thumb">
+          <div class="thumb-badge-live">● LIVE</div>
+          <div class="thumb-badge-viewers">👥 1.4k</div>
+          <div style="color:#475569; font-size:12px;">[Vorschaubild]</div>
+          <div class="thumb-hover-overlay">
+            <button class="btn-quick-play">▶ Im Grid öffnen</button>
+            <button class="btn-quick-record">📥 Aufnahme starten</button>
+          </div>
+        </div>
+        <div class="roomcard-footer-info">
+          <div class="roomcard-name-row">
+            <span class="roomcard-user">elena_secret (24)</span>
+            <span class="star-fav" style="color:#475569;">☆</span>
+          </div>
+          <div class="roomcard-tags-row">
+            <span class="mini-tag">#ebony</span>
+            <span class="mini-tag">#oil</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karte 4: Normal -->
+      <div class="web-roomcard">
+        <div class="roomcard-thumb">
+          <div class="thumb-badge-live">● LIVE</div>
+          <div class="thumb-badge-viewers">👥 890</div>
+          <div style="color:#475569; font-size:12px;">[Vorschaubild]</div>
+          <div class="thumb-hover-overlay">
+            <button class="btn-quick-play">▶ Im Grid öffnen</button>
+            <button class="btn-quick-record">📥 Aufnahme starten</button>
+          </div>
+        </div>
+        <div class="roomcard-footer-info">
+          <div class="roomcard-name-row">
+            <span class="roomcard-user">chloe_gem (21)</span>
+            <span class="star-fav" style="color:#475569;">☆</span>
+          </div>
+          <div class="roomcard-tags-row">
+            <span class="mini-tag">#teen</span>
+            <span class="mini-tag">#blonde</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

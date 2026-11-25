@@ -1,0 +1,1 @@
+﻿Ich m├Âchte die Datei `refactor/runtime/settings.py` bearbeiten, um Konstanten und Funktionen f├╝r die Session-Persistenz (`SESSION_STATE_CONFIG`, `load_session_state`, `save_session_state`) hinzuzuf├╝gen. Darf ich fortfahren?

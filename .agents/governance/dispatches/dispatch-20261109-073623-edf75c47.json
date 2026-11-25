@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-073623-edf75c47",
+  "channel": "coordinator",
+  "recipient": "auditor",
+  "task": "Final read-only audit of the complete current close/settings lane diff, tests, documentation evidence and open external boundaries. Report only actionable blockers.",
+  "write_scope": [
+    ".agents/governance/"
+  ],
+  "forbidden": "Keine src/tests/docs ändern.",
+  "model": "inherit",
+  "status": "blocked",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:36:23+00:00",
+  "handoff_id": "handoff-a4bc37a06e96",
+  "updated_at": "2026-11-09T07:37:31+00:00"
+}

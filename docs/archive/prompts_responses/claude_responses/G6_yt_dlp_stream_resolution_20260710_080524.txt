@@ -1,0 +1,8 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Beide Verifikationen erfolgreich:
+
+- `py_compile` für `extractor.py` und `_lazy.py`: OK
+- Dry-Run der Height/Bitrate-Heuristik (`select_best_format_with_ytdlp`): wählt korrekt das Format mit höchstem Score (2160p, tbr=8000)
+- Lazy-Import-Fehlermeldung bei fehlendem `yt_dlp`: enthält `pip install yt-dlp`
+
+**Ergebnis:** Die Aufgabe war bereits vollständig umgesetzt — `refactor/runtime/video_dl/extractor.py:195` (`select_best_format_with_ytdlp`) implementiert die Height/Bitrate-Heuristik, und der yt-dlp-Import läuft über `_require_yt_dlp()` → `require_module()` in `_lazy.py` lazy mit korrektem Pip-Hinweis. Es waren keine Code-Änderungen nötig, nur die Verifikation wurde durchgeführt.

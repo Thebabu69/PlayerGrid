@@ -1,0 +1,21 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Ziel: Untersuche, verifiziere und verbessere den Preview‑Room / JPEG‑Streamer (RCW3) für Roomcards.
+
+Kontext:
+- RCW3 wurde zuvor implementiert und als done markiert (siehe TODO_COPILOT_RUNBOOK.md, Commit ec1e826).
+- Preview‑Room / JPEG‑Streamer ist eine Komponente, die kleine JPEG‑Vorschauen von Live‑Rooms rendert und per HTTP-Server oder internem Browser-Widget bereitstellt.
+
+Aufgaben:
+1. Finde alle relevanten Dateien (refactor/roomcards/*, refactor/roomcards/web*) und liste die Einstiegspunkte.
+2. Führe python -m py_compile auf diesen Dateien durch und sammle etwaige Syntaxfehler.
+3. Starte eine lokale Dry‑Run‑Verifikation (falls testdateien vorhanden): tests/test_rcw3_preview.py und test_rcw3_handoff.py.
+4. Prüfe, ob der JPEG‑Streamer Abhängigkeiten hat (Pillow/OpenCV) und ob Lazy‑Imports korrekt sind.
+5. Wenn Probleme gefunden werden, schlage gezielte Fixes vor (keine breite Refactorings) und liefere Patches oder genaue Edit‑Befehle.
+
+Akzeptanzkriterien:
+- Liste der überprüften Dateien + Ergebnisse (py_compile, Tests) in der Antwort.
+- Falls keine Fehler: kurze Bestätigung "RCW3 looks good — no changes needed".
+
+Ausgabe:
+- docs/prompts/row3_preview_streamer.txt (diese Datei) wird als Prompt für Claude genutzt.

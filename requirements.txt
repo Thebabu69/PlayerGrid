@@ -1,0 +1,45 @@
+# PlayerGrid — Laufzeitabhängigkeiten
+#
+# Installation:  python -m pip install -r requirements.txt
+#
+# flet und flet-video müssen dieselbe Version haben, sonst lädt das
+# Video-Widget nicht.
+
+# --- UI ---------------------------------------------------------------------
+# Verifiziert auf 0.85.3 (Entwicklungsrechner) und 0.86.5 (CI-Container):
+# tests/check_flet_api.py meldet auf beiden 0 Probleme. Kein harter Pin, damit
+# eine bestehende funktionierende Installation nicht ungewollt angehoben wird.
+# Vor einem Sprung auf eine neuere Version: tests/check_flet_api.py laufen lassen.
+flet>=0.85,<0.87
+flet-video>=0.85,<0.87
+
+# --- Netzwerk / Roomlist-API ------------------------------------------------
+requests==2.33.1
+
+# --- Roomcards-Web-UI (src/roomcards/web_api.py) ----------------------------
+# Nur nötig, wenn die Web-UI läuft; der Flet-Pfad kommt ohne aus.
+flask==3.1.3
+
+# --- Download-Worker --------------------------------------------------------
+# yt-dlp wird in src/runtime/video_dl/_lazy.py lazy importiert und zusätzlich
+# als CLI aufgerufen. ffmpeg ist KEIN Python-Paket und muss separat im PATH
+# liegen (oder als Sidecar neben der .exe) — siehe README.md, Abschnitt Installation.
+yt-dlp
+# Zusatzmodul fuer yt-dlp --impersonate chrome.
+curl-cffi
+
+# --- Build (nur für build_player_exe.ps1) -----------------------------------
+packaging==26.2
+setuptools==82.0.1
+wheel==0.47.0
+
+# --- Entwicklung / Testing ---------------------------------------------------
+# pytest für die Test-Suite unter tests/ (34 Tests in conftest.py + e2e/).
+# verify_player_grid.py läuft unabhängig, aber diese pytest-Tests brauchen das Paket.
+pytest
+
+# playwright für tests/verify_web_ui.py — treibt die Roomcards-Web-UI in einem
+# echten Browser (rendert echtes HTML/JS, klickt echte Buttons), statt wie
+# verify_player_grid.py Flet komplett wegzumocken. Nach der Installation
+# einmalig zusätzlich Browser-Binaries holen: python -m playwright install chromium
+playwright

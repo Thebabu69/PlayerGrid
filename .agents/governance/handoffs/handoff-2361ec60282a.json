@@ -1,0 +1,14 @@
+{
+  "id": "handoff-2361ec60282a",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-072745-a0247478",
+  "sender": "auditor",
+  "status": "blocked",
+  "evidence": [
+    "Final review found one medium documentation issue: docs/active/UMSETZUNGSPLAN.md:137 references nonexistent tests\\test_active_recording_close_regression.py; actual path is tests\\player\\test_active_recording_close_regression.py.",
+    "No product-code blocker reported; canonical headless suite later passed all four checkpoints."
+  ],
+  "changed_files": [],
+  "notes": "Requires documentation-only correction before final audit handoff.",
+  "created_at": "2026-11-09T07:30:39+00:00"
+}

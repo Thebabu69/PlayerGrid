@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-055201-a8f34d3f",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "Stale-Response-/Abort-Race der vier Roomcards-Tabs mit absichtlich verzögerten und vertauschten Antworten reproduzieren, per Red-Test belegen und nur die letzte gültige Aktion gewinnen lassen.",
+  "write_scope": [
+    "src/roomcards/web/"
+  ],
+  "forbidden": "Keine Tests oder Doku ändern; letzte gültige Tab-Aktion muss sichtbar gewinnen.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:52:01+00:00",
+  "handoff_id": "handoff-543075ecd83c",
+  "updated_at": "2026-11-07T06:04:51+00:00"
+}

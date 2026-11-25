@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-055207-b96401b5",
+  "channel": "coordinator",
+  "recipient": "planner",
+  "task": "Gate-1-Plan für Responsive Roomcards: 286px, Filter-Viewport, Aufnahmebutton und sichtbaren Browser-Endzustand festlegen.",
+  "write_scope": [
+    "docs/active/"
+  ],
+  "forbidden": "Kein src/ oder tests/ ändern; Handoff nur an den Koordinator.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:52:07+00:00",
+  "handoff_id": "handoff-4cd8ef2d2ac4",
+  "updated_at": "2026-11-07T05:52:12+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "dispatch-20261107-055201-a3ce8112",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "Nur belegte Prozessfehler verbessern und sichtbare Fehlerverträge prüfen; keine großflächige TypedDict-Migration.",
+  "write_scope": [
+    "src/runtime/",
+    "src/player/"
+  ],
+  "forbidden": "Keine speculative Refactors; keine Tests oder Doku ändern.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T05:52:01+00:00",
+  "handoff_id": "handoff-c2fe1a1029ce",
+  "updated_at": "2026-11-07T06:03:54+00:00"
+}

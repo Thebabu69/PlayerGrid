@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-073209-e33de09a",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Erstelle einen scheduler-basierten Red-Test für wiederholtes close_window während bestätigte Aufnahmen asynchron finalisieren: zwei schnelle Close-Requests dürfen genau eine Finalisierung und genau einen Fensterabschluss auslösen. Test vor Produktivfix ausführen; keine src/docs ändern.",
+  "write_scope": [
+    "tests/"
+  ],
+  "forbidden": "Keine Produktiv-/Dokumentationsdateien ändern; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:32:09+00:00",
+  "handoff_id": "handoff-c357ae508732",
+  "updated_at": "2026-11-09T07:32:51+00:00"
+}

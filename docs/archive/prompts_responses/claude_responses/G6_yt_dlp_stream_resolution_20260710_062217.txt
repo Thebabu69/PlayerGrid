@@ -1,0 +1,12 @@
+﻿Ich habe die Datei `refactor/runtime/video_dl/extractor.py` gepr├╝ft. Der geforderte Helper existiert bereits vollst├ñndig:
+
+- `select_best_format_with_ytdlp()` (Zeile 195-237) w├ñhlt das beste Format anhand H├Âhen-Clamping + Bitrate/Codec-Score.
+- `_require_yt_dlp()` (Zeile 22-25) importiert `yt_dlp` lazy ├╝ber `require_module()` aus `_lazy.py`.
+- Fehlermeldung bei fehlendem Paket: `"... Bitte installieren mit: pip install yt-dlp"` ÔÇö mit Bindestrich statt Unterstrich, da das PyPI-Paket tats├ñchlich `yt-dlp` hei├ƒt (nicht `yt_dlp`). Der Prompt-Text mit Unterstrich ist daher wahrscheinlich ungenau; `yt-dlp` ist der korrekte Installationsbefehl.
+
+D.h. die eigentliche Implementierung ist bereits vorhanden ÔÇö nichts zu tun, au├ƒer die Verifikation durchzuf├╝hren. M├Âchtest du, dass ich trotzdem:
+
+1. Nur die Verifikation (py_compile + Dry-Run-Test) durchf├╝hre, ohne Code├ñnderung, oder
+2. Den Pip-Hinweis-Text exakt an `pip install yt_dlp` (Unterstrich) anpasse, obwohl das technisch falsch w├ñre?
+
+Ich empfehle Option 1 (Verifikation, keine ├änderung), da der Code die Anforderung bereits korrekt erf├╝llt.

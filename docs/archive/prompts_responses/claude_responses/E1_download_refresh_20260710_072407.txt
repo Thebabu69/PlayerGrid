@@ -1,0 +1,3 @@
+﻿Best├ñtigt: Der geforderte Fix (Entfernen des `return` im except-Block der `_download_refresh_loop`) ist bereits im Commit `8ae6c39` vom heutigen Tag umgesetzt worden. Der aktuelle Stand der Datei enth├ñlt das `return` nicht mehr ÔÇö es gibt an dieser Stelle nichts mehr zu ├ñndern.
+
+Soll ich trotzdem `python -m py_compile` auf dem aktuellen Stand laufen lassen, um den bestehenden Code zu best├ñtigen?

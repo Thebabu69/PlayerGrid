@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-072221-4ba993c4",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "Korrigiere ausschließlich den belegten Rückgabevertrag beim bestätigten Aufnahme-Close: _keep_or_delete_pending_recording_async muss bei fehlendem output_file/fehlenden Dateien False liefern; _finalize_confirmed_recordings_then_continue_closing muss fehlgeschlagene Einträge erkennen, _shutdown_started zurücksetzen und weder Folge-Dialog noch _finish_closing_window starten. Bestehende deutsche Fehlermeldungen erhalten. Keine Tests/Doku ändern.",
+  "write_scope": [
+    "src/"
+  ],
+  "forbidden": "Keine tests/docs ändern; keine Refaktorierung außerhalb dieses Fehlervertrags; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:22:21+00:00",
+  "handoff_id": "handoff-59506a08845a",
+  "updated_at": "2026-11-09T07:22:48+00:00"
+}

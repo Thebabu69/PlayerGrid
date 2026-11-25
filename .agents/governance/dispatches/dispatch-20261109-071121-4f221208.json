@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-071121-4f221208",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Erstelle Red-Tests für zwei belegte Regressionen: (1) Close mit bestätigter aktiver Aufnahme muss bei tatsächlich planendem page.run_task erst nach abgeschlossener verzögerter Dateiaktion den Fensterabschluss beginnen; Dispatcher-Fehler darf keine synchrone Dateiaktion auslösen. (2) normalize_app_settings muss download_panel_collapsed='false' als False behandeln und unterstützte boolesche Eingaben erhalten. Führe die Tests vor jedem Produktivfix aus und liefere den erwarteten roten Nachweis.",
+  "write_scope": [
+    "tests/"
+  ],
+  "forbidden": "Keinen Produktivcode und keine aktive Dokumentation ändern; keine Abnahme externer Flet-/Live-/DIST2-Grenzen behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:11:21+00:00",
+  "handoff_id": "handoff-0902663601fe",
+  "updated_at": "2026-11-09T07:12:50+00:00"
+}

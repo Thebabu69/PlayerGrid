@@ -1,0 +1,36 @@
+Genehmigung: Dieser Prompt darf nur Vorschläge, Patches und Text liefern. Keine Befehle ausführen, keine externen Prozesse starten.
+
+Aufgabe: Fix für dl_cb: yt-dlp format selection und Fallback-Strategie
+
+Kontext
+- Repository-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+- Wichtige Dateien: refactor\runtime\dl_cb.py, refactor\runtime\download_strategy.py, refactor\runtime\settings.py, tests/ (Unit-Tests), logs/dl_cb_*.log
+- Plattform: Windows (Pfad-Handling, backslashes). Bitte keine Änderungen, die native Tools starten.
+
+Ziel
+- Wenn yt-dlp mit einer konfigurierten Format-Option fehlschlägt ("Requested format is not available"), soll dl_cb automatisch eine kompatible Fallback-Formatwahl treffen und einen klaren, strukturierbaren Fehler/Status in die Logs schreiben.
+- Änderungen sollen: robuste Format-Auswahl, klare Fehlermeldung an UI-Schicht, und Unit-Test für den fehlenden-Format-Pfad umfassen.
+
+Lieferumfang
+1. Patch für refactor\runtime\dl_cb.py (oder kleine Hilfsfunktion in download_strategy.py) mit:
+   - Versuchs-Reihenfolge: explizit gewünschtes Format → nächstbeste mappable Format → generischer "best" Format.
+   - Wenn Fallback genutzt wird, logge structured entry: {"ts":..., "error_type":"format_fallback", "source":..., "attempted_format":..., "chosen_format":...}
+   - UI-benachrichtigung: returniere/raise einen verarbeitbaren Fehlerobjekt oder setze einen Status, das player UI/Download-Dialog zeigt eine verständliche deutsche Meldung.
+2. Unit-Test unter tests/test_dl_cb_fallback.py, der:
+   - yt-dlp-Aufrufe mockt und ein fehlendes Format simuliert (raise Exception mit message "Requested format is not available").
+   - Erwartet, dass dl_cb die Fallback-Formatwahl vornimmt und weiterläuft oder eine vorhersehbare Ausnahme liefert.
+3. py_compile geprüft, Test mit pytest für die neue Testdatei läuft lokal: python -m py_compile ...; pytest -q tests/test_dl_cb_fallback.py
+4. Commit mit prägnanter Message: "Fix dl_cb: fallback to available yt-dlp format; add unit test" + Co-authored-by trailer: Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+5. PR-Description: Kurzproblem, Änderungen, Tests, Verifikationsschritte.
+
+Einschränkungen & Hinweise
+- Keine Änderungen, die neue externe Prozesse während Tests starten. Tests müssen alle Mocks verwenden.
+- Bewahre German UI copy (Meldungen auf Deutsch).
+- Änderung möglichst klein, rückwärtskompatibel.
+
+Verifikation
+- py_compile für geänderte Dateien erfolgreich
+- Neuer Unit-Test besteht
+- Logs enthalten structured fallback entry auf Fehlerfall
+
+Wenn alles klar: gib mir die Patch-Datei (diff) und die Testdatei. Füge bei Unsicherheit ausführliche Erläuterungen hinzu.

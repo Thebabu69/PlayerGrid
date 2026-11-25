@@ -1,0 +1,15 @@
+{
+  "id": "handoff-a14a02e0b1f5",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-071401-e01d7eaf",
+  "sender": "tester",
+  "status": "blocked",
+  "evidence": [
+    ".\\.venv\\Scripts\\python.exe -m pytest tests\\player\\test_active_recording_close_regression.py tests\\runtime\\test_settings_additional.py -v -> 41 passed.",
+    ".\\.venv\\Scripts\\python.exe -m pytest tests\\unit\\test_recording_actions.py -v -> 30 passed; tests\\ui\\test_nonblocking_ui_handlers.py -v -> 3 passed.",
+    ".\\.venv\\Scripts\\python.exe .\\tests\\verify_player_grid.py -> exit 1; two confirmed-recording close tests fail because expected stop state is not reached."
+  ],
+  "changed_files": [],
+  "notes": "Targeted regression pass, but required verifier fails; real Flet/live/desktop/DIST2 remains untested.",
+  "created_at": "2026-11-09T07:14:53+00:00"
+}

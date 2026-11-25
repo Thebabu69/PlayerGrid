@@ -1,0 +1,30 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Der Edit wurde noch nicht genehmigt. Möchtest du, dass ich diese Änderung durchführe? Zusammenfassung:
+
+**Diff (geplant):**
+```diff
+--- a/refactor/player/player_sources_mixin.py
++++ b/refactor/player/player_sources_mixin.py
+@@ -14,17 +14,6 @@
+ 
+ 
+ class PlayerSourcesMixin:
+-    def _capture_player_control_state(self, entry: dict[str, Any]) -> dict[str, Any]:
+-        player_state = self._ensure_entry_player_state(entry)
+-        video = entry.get("video")
+-        if video is None:
+-            return player_state
+-        player_state["volume"] = self._normalize_player_volume(
+-            getattr(video, "volume", player_state["volume"])
+-        )
+-        player_state["muted"] = bool(getattr(video, "muted", player_state["muted"]))
+-        return player_state
+-
+-    def _capture_player_control_states(self):
+-        for entry in self.entries:
+-            self._capture_player_control_state(entry)
+-
+     def _display_label(self, src: str) -> str:
+```
+
+Bitte bestätige den Edit, dann führe ich `python -m py_compile` zur Verifikation aus.

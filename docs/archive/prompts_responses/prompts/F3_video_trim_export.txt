@@ -1,0 +1,7 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (F3 - Video-Trim-Export):
+- Implementiere in refactor/player/ a minimal helper export_video_trim(input, start, end, out_path) that shells out to ffmpeg via app_runtime.resolve_command('ffmpeg').
+- Kleines CLI-invoker in tools or tests to validate command building (no actual heavy run).
+Verifikation: python -m py_compile und dry-run (construct command string) Output: patch + usage doc snippet.

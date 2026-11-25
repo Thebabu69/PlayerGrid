@@ -1,0 +1,76 @@
+Prompt: fix/download_target_validation — Download-Dialog: gültiges Default-Zielverzeichnis + Validierung
+(Struktur gemäß docs/prompts/_TEMPLATE.md)
+
+## A. START-PROZEDUR
+
+1. Gib die Aufgabe mit eigenen Worten wieder und warte auf Bestätigung.
+2. Prüfe `git status` und den aktuellen Branch. Nie direkt auf `main` arbeiten;
+   falls auf `main`: zuerst Branch anlegen.
+3. Zieldateien-Check: Verifiziere jede unter „Zieldateien" genannte Datei mit
+   Glob/Read gegen den aktuellen `refactor/`-Stand. Bei Abweichung (Datei fehlt,
+   Funktion nicht vorhanden, Pfad zeigt auf `alt/`): stoppen und melden, nicht
+   raten. `alt/` (Legacy) wird niemals editiert.
+4. Baseline messen: `python .\alt\archive\_verify_player_grid.py` einmal VOR der
+   Änderung laufen lassen und die Failure-Zahl notieren (Stand 2026-07-11: 32).
+
+## B. AUFGABE
+
+Kontext:
+- Runbook-Lane: fix/download_target_validation (docs/TODO_COPILOT_RUNBOOK.md).
+- Der Download-Dialog lebt in refactor/player/player_download_mixin.py; die
+  Settings-Helper load_download_dir()/save_download_dir() in
+  refactor/runtime/settings.py.
+- Heute blockt der Dialog bei leerem Zielpfad still mit "Bitte Zielpfad
+  angeben." statt ein sinnvolles Default anzubieten.
+- Bestehendes pytest-Pattern: tests/test_dl_cb_fallback.py, tests/conftest.py
+  (flet gemockt).
+
+Ziel:
+- Beim Öffnen des Dialogs wird das konfigurierte Download-Verzeichnis
+  (load_download_dir()) als Default eingetragen.
+- Ist kein gültiges Verzeichnis konfiguriert, bietet der Dialog einen
+  FolderPicker an statt nur zu blocken.
+- Leere Eingabe bei Bestätigung erzeugt eine sichtbare deutsche Fehlermeldung
+  ("Bitte Zielverzeichnis auswählen") statt stillem Blocken; nach Auswahl wird
+  save_download_dir(resolved_path) aufgerufen.
+
+Constraints:
+- Deutsche UI-Texte beibehalten.
+- Keine neuen Dependencies; kein echter FilePicker in Tests (mocken).
+- Keine neuen Config-Dateien — Persistenz nur über refactor/runtime/settings.py.
+- Änderungen minimal halten; keine Refactorings außerhalb des Scopes.
+
+Zieldateien:
+- refactor/player/player_download_mixin.py
+- refactor/runtime/settings.py (nur falls load_download_dir() angepasst werden muss)
+- tests/test_download_dialog_defaults.py (neu)
+
+## C. VERIFIKATION
+
+- python -m py_compile refactor/player/player_download_mixin.py refactor/runtime/settings.py
+- pytest -q tests/test_download_dialog_defaults.py
+- Verifier-Suite erneut laufen lassen: Failures müssen der Baseline aus Schritt
+  A4 entsprechen. Bei neuen Failures: stoppen und melden (siehe E).
+- Da Download-Flow betroffen ist: Regressionsfall in
+  alt\archive\_verify_player_grid.py ergänzen.
+
+## D. ABSCHLUSS-PROZEDUR
+
+1. Doku nachführen:
+   - Betroffenen Abschnitt in docs/TODO_COPILOT_RUNBOOK.md aktualisieren
+     (Status, „Stand"-Notiz mit Datum und Commit-Hash).
+   - docs/TODO.md-Snapshot aktualisieren (Aktive Lane / Zuletzt erledigt).
+2. `git diff` zeigen, Commit-Absicht kurz erklären, auf Freigabe warten.
+   Commit-Message: "Fix download dialog: default target and validation".
+3. Abschlussbericht in festem Format:
+   - Geändert: Dateien mit Ein-Satz-Begründung.
+   - Verifikation: Baseline vs. jetzt (Zahlen nennen).
+   - Offen: Folgeaufgaben/Nebenbefunde — als neuen Runbook-Eintrag vorschlagen,
+     nicht stillschweigend verwerfen.
+
+## E. ABBRUCHREGEL
+
+Bei fehlgeschlagener Verifikation, fehlenden/abweichenden Zieldateien oder
+unklarem Scope: stoppen, Zustand dokumentieren (was fertig ist, was offen ist,
+welche Frage zu klären ist) und auf Rückmeldung warten. Nicht improvisieren,
+keine Ersatzdateien bearbeiten.

@@ -1,0 +1,8 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (Move video_dl):
+- Ziel: konsolidiere nützliche Helfer aus archive/video_dl in refactor/runtime/video_dl.
+- Schritte: 1) Vergleiche beide Ordner, 2) Re-export hilfreicher APIs in refactor/runtime/video_dl/__init__.py, 3) Sicherstellen, dass alle heavy third-party libs lazy-imported in these modules, 4) py_compile verifikation.
+Output: unified diff + commit commands.
+Hinweis: Keine Agenten automatisch starten; nur Patches.

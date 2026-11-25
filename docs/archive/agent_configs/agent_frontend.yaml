@@ -1,0 +1,19 @@
+id: rcw1-frontend
+role: Frontend Engineer
+branch: rcw1/hybrid-roomcards
+todos:
+  - rcw1-frontend-web-ui
+owner: team/frontend
+commands:
+  - "open src/roomcards/web_ui/roomcards_ui.html in browser"
+  - "use simple http server for static files (python -m http.server) for dev"
+artifacts:
+  - src/roomcards/web_ui/roomcards_ui.html
+  - src/roomcards/web_ui/app.js
+estimate: 6h
+depends_on:
+  - rcw1-backend-api
+description: |
+  Implement the Roomcards web UI that consumes the backend API: fetch rooms, open room, start download.
+  Add a dev-mode hot-reload hint and small CSS adjustments (card size/img height).
+contact: "@frontend"

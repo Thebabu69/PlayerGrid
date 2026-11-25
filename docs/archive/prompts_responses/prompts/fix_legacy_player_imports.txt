@@ -1,0 +1,97 @@
+Prompt: fix/legacy_player_imports — Tote/brüchige Legacy-Dateien in refactor/player/ bereinigen
+(Struktur gemäß docs/prompts/_TEMPLATE.md)
+
+## A. START-PROZEDUR
+
+1. Gib die Aufgabe mit eigenen Worten wieder und warte auf Bestätigung.
+2. Prüfe `git status` und den aktuellen Branch. Nie direkt auf `main` arbeiten;
+   falls auf `main`: zuerst Branch anlegen.
+3. Zieldateien-Check: Verifiziere jede unter „Zieldateien" genannte Datei mit
+   Glob/Read gegen den aktuellen `refactor/`-Stand. Bei Abweichung (Datei fehlt,
+   Funktion nicht vorhanden, Pfad zeigt auf `alt/`): stoppen und melden, nicht
+   raten. `alt/` (Legacy) wird niemals editiert.
+4. Baseline messen: `python .\alt\archive\_verify_player_grid.py` einmal VOR der
+   Änderung laufen lassen und die Failure-Zahl notieren (Stand 2026-07-11: 32).
+
+## B. AUFGABE
+
+Kontext:
+- Bei der Struktur-Analyse vom 2026-07-11 wurde per Grep verifiziert:
+  - `refactor/player/player_roomcards_bridge.py` wird von KEINER anderen Datei
+    importiert (toter Code). Es importiert seinerseits
+    `from player_sources import add_source` und `from player_state import
+    PlayerState` — bare imports (kein `.` Präfix), die nur funktionieren, wenn
+    `refactor/player` direkt auf `sys.path` liegt.
+  - `refactor/player/player_sources.py` (11 Zeilen) und
+    `refactor/player/player_state.py` (47 Zeilen) sind Legacy-Stubs, NICHT die
+    aktiven `player_sources_mixin.py` (599 Zeilen) / `player_state_mixin.py`
+    (667 Zeilen), die laut CLAUDE.md-Modul-Tabelle die aktive Codebasis sind.
+  - `refactor/player/player_actions.py` importiert ebenfalls bare
+    `from player_state import PlayerState` (Zeile 1), wird aber aktiv genutzt:
+    `player_grid.py:595` importiert `normalize_download_file_name` daraus
+    (Download-Dateinamen-Normalisierung, aktiver Codepfad).
+- Aktive Mixin-Architektur laut CLAUDE.md: `refactor/player/player_grid.py`
+  (Hauptklasse) + `player_*_mixin.py` (State, Render, Download, Dialogs,
+  Settings, Sources, Window, Recording).
+
+Ziel:
+- `refactor/player/player_roomcards_bridge.py` entfernen (unreferenziert).
+- Prüfen, ob `refactor/player/player_sources.py` / `player_state.py` nach
+  Entfernung von `player_roomcards_bridge.py` noch von irgendwo importiert
+  werden. Falls nicht: ebenfalls entfernen.
+- `refactor/player/player_actions.py`: bare Import `from player_state import
+  PlayerState` auf korrekten relativen/aktiven Import umstellen — falls
+  `PlayerState` aus `player_state.py` (Stub) benötigt wird, prüfen ob
+  stattdessen die aktive `player_state_mixin.py`-API genutzt werden sollte,
+  oder ob der Import schlicht ungenutzt ist (nur `normalize_download_file_name`
+  wird von außen gebraucht).
+- Kein Verhaltensunterschied für `normalize_download_file_name()` — dieser
+  Codepfad muss nach der Änderung identisch funktionieren.
+
+Constraints:
+- Nur entfernen, was per Grep nachweislich unreferenziert ist — vor jeder
+  Löschung erneut grep-Check gegen den dann aktuellen Stand (Reihenfolge der
+  Löschungen kann Referenzen verändern).
+- Keine Änderung an `player_*_mixin.py`-Dateien in diesem Task.
+- `alt/` (Legacy-Archiv) bleibt unberührt.
+- Falls `player_actions.py` mehr als die eine Funktion aktiv nutzt (erneut
+  grep-prüfen): Scope stoppen und zurückmelden statt eigenmächtig zu erweitern.
+
+Zieldateien:
+- refactor/player/player_roomcards_bridge.py (voraussichtlich löschen)
+- refactor/player/player_sources.py (prüfen, ggf. löschen)
+- refactor/player/player_state.py (prüfen, ggf. löschen)
+- refactor/player/player_actions.py (Import-Fix)
+- refactor/player/player_grid.py (nur lesend, zur Verifikation des einzigen
+  aktiven Aufrufs von normalize_download_file_name)
+
+## C. VERIFIKATION
+
+- Vor jeder Löschung: `grep -rn "player_roomcards_bridge\|player_sources\b\|player_state\b" --include=*.py refactor` erneut ausführen und Ergebnis mit dem Ausgangsbefund abgleichen.
+- python -m py_compile refactor/player/player_actions.py refactor/player/player_grid.py
+- Verifier-Suite erneut laufen lassen: Failures müssen der Baseline aus Schritt
+  A4 entsprechen. Bei neuen Failures: stoppen und melden (siehe E).
+- Funktionaler Check: Download mit benutzerdefiniertem Dateinamen anstoßen
+  (oder bestehenden Test/Mock für `normalize_download_file_name` ausführen,
+  falls vorhanden) — Verhalten muss unverändert sein.
+
+## D. ABSCHLUSS-PROZEDUR
+
+1. Doku nachführen:
+   - Betroffenen Abschnitt in docs/TODO_COPILOT_RUNBOOK.md aktualisieren
+     (Status, „Stand"-Notiz mit Datum und Commit-Hash).
+   - docs/TODO.md-Snapshot aktualisieren (Aktive Lane / Zuletzt erledigt).
+2. `git diff` zeigen, Commit-Absicht kurz erklären, auf Freigabe warten.
+   Commit-Message: "Remove dead legacy player modules, fix bare import in player_actions.py".
+3. Abschlussbericht in festem Format:
+   - Geändert: Dateien mit Ein-Satz-Begründung.
+   - Verifikation: Baseline vs. jetzt (Zahlen nennen).
+   - Offen: Folgeaufgaben/Nebenbefunde — als neuen Runbook-Eintrag vorschlagen,
+     nicht stillschweigend verwerfen.
+
+## E. ABBRUCHREGEL
+
+Bei fehlgeschlagener Verifikation, fehlenden/abweichenden Zieldateien oder
+unklarem Scope: stoppen, Zustand dokumentieren (was fertig ist, was offen ist,
+welche Frage zu klären ist) und auf Rückmeldung warten. Nicht improvisieren,
+keine Ersatzdateien bearbeiten.

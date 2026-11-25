@@ -1,0 +1,18 @@
+{
+  "id": "handoff-b6e83a989b5b",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-060100-def9bf09",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    ".\\.venv\\Scripts\\python.exe -m pytest tests\\roomcards\\test_web_api.py -q -> 31 passed.",
+    ".\\.venv\\Scripts\\python.exe -m py_compile src\\roomcards\\web_api.py tests\\roomcards\\test_web_api.py -> exit 0.",
+    "git diff --check -> exit 0.",
+    "Negativfälle umfassen relative/leere Pfade, Dateisystem-/Range-Grenzen, fehlende Dimensionen, bool/float-Typen und fremde Host-/Origin-Requests mit 403."
+  ],
+  "changed_files": [
+    "tests/roomcards/test_web_api.py"
+  ],
+  "notes": "Keine externe oder simulierte Abnahme.",
+  "created_at": "2026-11-07T06:01:19+00:00"
+}

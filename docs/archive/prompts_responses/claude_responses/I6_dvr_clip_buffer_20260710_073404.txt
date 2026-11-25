@@ -1,0 +1,14 @@
+﻿Ich fasse die Aufgabe zusammen: Ich soll eine neue, isolierte Datei `refactor/runtime/video_dl/dvr.py` erstellen mit einem kleinen Helper f├╝r einen wachsenden DVR-Puffer (growing-file Handoff) ÔÇô der die tempor├ñre Datei und einen Checkpoint verwaltet und eine API bereitstellt, um die letzten N Sekunden per `ffmpeg -c copy` in eine Ausgabedatei zu schneiden. Import soll nur dort erfolgen, wo er genutzt wird (noch nirgends, reines Utility-Modul). Verifikation ├╝ber `py_compile` sowie eine kurze API-Doku.
+
+Effort-Level: **medium** (neues Modul, 1 Datei, kein bestehender Code betroffen, aber ffmpeg-Prozesssteuerung + Zeit/Checkpoint-Logik ist nicht trivial).
+
+Bevor ich lose: Geplante API (Vorschlag):
+
+```python
+class DvrBuffer:
+    def __init__(self, source_path, ffmpeg_path="ffmpeg"): ...
+    def checkpoint(self) -> float  # aktuelle Position/Zeit markieren
+    def snapshot_last_seconds(self, seconds: float, output_path) -> subprocess.Popen  # schneidet letzte N Sekunden via ffmpeg -c copy
+```
+
+Passt das so, oder soll die API anders aussehen (z.B. synchron statt Popen, oder mit `-t`/`-ss` basierend auf Dateigr├Â├ƒe statt Zeit)? Sag kurz Bescheid, dann setze ich es um.

@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261107-060412-58ac41c4",
+  "channel": "coordinator",
+  "recipient": "developer",
+  "task": "Korrigiere die Scope-Normalisierung des Governance-Protokolls, damit der erlaubte .agents/governance/-Pfad nicht entstellt wird.",
+  "write_scope": [
+    "tools/governance_protocol.py"
+  ],
+  "forbidden": "Keine fachlichen Produktiv- oder Teständerungen außerhalb des Governance-Protokolls.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-07T06:04:12+00:00",
+  "handoff_id": "handoff-9883a4961771",
+  "updated_at": "2026-11-07T06:04:33+00:00"
+}

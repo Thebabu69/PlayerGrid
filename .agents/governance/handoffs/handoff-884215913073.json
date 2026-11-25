@@ -1,0 +1,14 @@
+{
+  "id": "handoff-884215913073",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-055201-30f7c8d6",
+  "sender": "developer",
+  "status": "done",
+  "evidence": [
+    "src/roomcards-Lifecycle geprüft: app.js nutzt 500-ms-Hover-Delay, Generation-Token, pause(), Quellenbereinigung und load(); web_api.py beendet ersetzte Streamer und schützt neue Streamer in PreviewStreamerGuard.release().",
+    "Kein belegter Produktionsfehler reproduziert; daher keine src-Änderung."
+  ],
+  "changed_files": [],
+  "notes": "Automatischer Browser-Nachweis wird separat durch Tester-Handoff geführt. Echte Live-Media-/manuelle Abnahme bleibt offen.",
+  "created_at": "2026-11-07T05:56:47+00:00"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "handoff-543075ecd83c",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261107-055201-a8f34d3f",
+  "sender": "developer",
+  "status": "done",
+  "evidence": [
+    "Bestehender src/roomcards/web/static/app.js-Code nutzt roomsRequestGeneration und AbortController; im echten Browser-Test gewinnt die letzte Tab-Aktion.",
+    "Kein zusätzlicher Produktionsfix erforderlich; der Red-/Green-Nachweis liegt im Tester-Handoff des Tab-Race-Tests."
+  ],
+  "changed_files": [],
+  "notes": "Keine src-Änderung; externe Live-/Desktop-Abnahme bleibt offen.",
+  "created_at": "2026-11-07T06:04:51+00:00"
+}

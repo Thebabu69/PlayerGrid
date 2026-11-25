@@ -1,0 +1,17 @@
+{
+  "id": "handoff-1e8b198b8727",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-072424-f27bc3bf",
+  "sender": "planner",
+  "status": "done",
+  "evidence": [
+    "Updated docs/active/UMSETZUNGSPLAN.md with missing-output/missing-file negative close proof.",
+    "Earlier targeted evidence: tests/player/test_active_recording_close_regression.py -> 5 passed; tests/verify_player_grid.py -> ALL PASS.",
+    "All external Roomcards/Flet/live/DIST2 boundaries remain open."
+  ],
+  "changed_files": [
+    "docs/active/UMSETZUNGSPLAN.md"
+  ],
+  "notes": "Documentation-only follow-up.",
+  "created_at": "2026-11-09T07:26:56+00:00"
+}

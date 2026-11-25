@@ -1,0 +1,16 @@
+﻿Bevor ich anfange, hier meine Zusammenfassung und ein paar R├╝ckfragen, da diese ├änderung mehrere Dateien betrifft (Plan-Pflicht laut CLAUDE.md).
+
+**Was ich vorhabe (Verst├ñndnis):**
+- Der Player (`refactor/player/`) hat aktuell **keine Tabs** ÔÇö nur ein Grid aus Player-Karten. Die Roomcards-Browser-Komponente (`refactor/roomcards/browser*.py`) hat bereits einen vollst├ñndigen Favoriten-Mechanismus (`favorite_rooms`, `_toggle_favorite_room`, Tabs `favorites_live`/`favorites_offline`, Persistenz ├╝ber `roomcard_favorites` in `refactor/runtime/settings.py`).
+- Aufgabe I9 verlangt einen **Favoriten-Tab im Player selbst** (nicht im Roomcards-Browser) + Add/Unfavorite-Aktion auf den Player-Karten.
+
+**Offene Fragen, bevor ich Code schreibe:**
+1. Soll ich die bestehende `roomcard_favorites`-Liste in `settings.py` wiederverwenden (gleiche Favoriten wie im Roomcards-Browser), oder soll der Player eine eigene, separate Favoritenliste f├╝hren? (Aufgabenstellung sagt "reuse download_settings favorites helpers" ÔåÆ ich gehe von **Wiederverwendung derselben Liste** aus.)
+2. Player hat aktuell kein Tab-Widget-Konzept ÔÇö soll ich ein einfaches `ft.Tabs` mit zwei Ansichten einf├╝hren ("Alle" / "Favoriten"), das die vorhandenen Karten filtert? Oder reicht ein Filter-Toggle-Button ohne echtes Tabs-Control?
+3. "Add/unadd actions on player cards" ÔÇö ein Icon-Button (Stern) pro Karte, analog zum Roomcards-Muster (`_toggle_favorite_room`)?
+
+**Mein Vorschlag:** `ft.Tabs` mit "Alle" / "Favoriten", Stern-Icon-Button pro Karte (wie im Roomcards-Browser), Persistenz ├╝ber die vorhandene `roomcard_favorites`-Einstellung in `settings.py` (kein neues Speicherformat).
+
+**Effort-Einsch├ñtzung:** mediumÔÇôhigh (neues UI-Element + State + Persistenz-Anbindung, betrifft `player_state_mixin.py`, `player_render_mixin.py`, evtl. `player_cards.py`, >3 Dateien).
+
+Passt dieser Ansatz, oder soll ich anders vorgehen?

@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1560" viewBox="0 0 1600 1560" role="img" aria-labelledby="title desc">
+  <title id="title">PlayerGrid — Architektur und Ablauf</title>
+  <desc id="desc">Links die Schichten der aktiven Codebasis in src/, rechts der Laufzeitablauf von der Quelle bis zum Download-Worker. Bestandssnapshot 2026-10-08; Toolpfad-Hinweis am 2026-11-06 korrigiert.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #111827; stroke: #334155; stroke-width: 2; rx: 18; ry: 18; }
+      .title { fill: #f8fafc; font-family: Arial, Helvetica, sans-serif; font-size: 30px; font-weight: 700; }
+      .subtitle { fill: #cbd5e1; font-family: Arial, Helvetica, sans-serif; font-size: 17px; }
+      .section { fill: #93c5fd; font-family: Arial, Helvetica, sans-serif; font-size: 20px; font-weight: 700; }
+      .label { fill: #e5e7eb; font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; }
+      .small { fill: #cbd5e1; font-family: Arial, Helvetica, sans-serif; font-size: 13px; }
+      .tiny { fill: #94a3b8; font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-style: italic; }
+      .box { fill: #1f2937; stroke: #64748b; stroke-width: 2; rx: 12; ry: 12; }
+      .accent { fill: #1d4ed8; stroke: #60a5fa; stroke-width: 2; rx: 12; ry: 12; }
+      .ui { fill: #0e7490; stroke: #67e8f9; stroke-width: 2; rx: 12; ry: 12; }
+      .logic { fill: #14532d; stroke: #4ade80; stroke-width: 2; rx: 12; ry: 12; }
+      .worker { fill: #5b21b6; stroke: #c084fc; stroke-width: 2; rx: 12; ry: 12; }
+      .external { fill: #78350f; stroke: #fbbf24; stroke-width: 2; rx: 12; ry: 12; }
+      .pending { fill: #1f2937; stroke: #6b7280; stroke-width: 2; stroke-dasharray: 6 5; rx: 12; ry: 12; }
+      .decision { fill: #312e81; stroke: #a5b4fc; stroke-width: 2; }
+      .line { stroke: #94a3b8; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 2; fill: none; stroke-dasharray: 7 7; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="1560"/>
+  <text class="title" x="800" y="46" text-anchor="middle">PlayerGrid — Architektur und Ablauf</text>
+  <text class="subtitle" x="800" y="74" text-anchor="middle">Links die Schichten in src/, rechts der Laufzeitablauf · Stand 2026-10-08</text>
+
+  <!-- ══════════ LINKS: ARCHITEKTUR ══════════ -->
+  <rect class="panel" x="28" y="100" width="744" height="1425"/>
+  <text class="section" x="52" y="136">Architektur</text>
+
+  <!-- Einstiegspunkte -->
+  <text class="label" x="52" y="176">Einstiegspunkte</text>
+  <rect class="accent" x="52" y="190" width="330" height="64"/>
+  <text class="label" x="68" y="214">start_player_app.ps1</text>
+  <text class="small" x="68" y="234">python -m src.player</text>
+  <rect class="accent" x="402" y="190" width="330" height="64"/>
+  <text class="label" x="418" y="214">src/player/cli.py</text>
+  <text class="small" x="418" y="234">CLI-Mux + versteckte Worker-Flags</text>
+
+  <!-- UI-Schicht -->
+  <text class="label" x="52" y="292">UI-Schicht — src/ui/</text>
+  <rect class="ui" x="52" y="306" width="216" height="96"/>
+  <text class="label" x="68" y="330">player_render_mixin</text>
+  <text class="small" x="68" y="350">Player-Karten, Slider</text>
+  <text class="small" x="68" y="368">Detailzeilen, Overlays</text>
+  <rect class="ui" x="284" y="306" width="216" height="96"/>
+  <text class="label" x="300" y="330">player_window_mixin</text>
+  <text class="small" x="300" y="350">Grid-Layout, Spalten</text>
+  <text class="small" x="300" y="368">on_resize-Handler</text>
+  <rect class="ui" x="516" y="306" width="216" height="96"/>
+  <text class="label" x="532" y="330">browser_render</text>
+  <text class="small" x="532" y="350">Roomcards-Rendering</text>
+  <text class="small" x="532" y="368">aktiver Pfad</text>
+
+  <!-- Anwendungsklassen -->
+  <text class="label" x="52" y="440">Hauptklassen</text>
+  <rect class="box" x="52" y="454" width="330" height="104"/>
+  <text class="label" x="68" y="478">PlayerGridFlet</text>
+  <text class="small" x="68" y="498">player/player_grid.py</text>
+  <text class="small" x="68" y="516">8 Mixins: state, settings, window,</text>
+  <text class="small" x="68" y="534">dialogs, download, recording, sources, render</text>
+  <rect class="box" x="402" y="454" width="330" height="104"/>
+  <text class="label" x="418" y="478">RoomcardsBrowser</text>
+  <text class="small" x="418" y="498">roomcards/browser.py</text>
+  <text class="small" x="418" y="516">eingebettet oder standalone</text>
+  <text class="small" x="418" y="534">Suche, Filter, Favoriten, Handoff</text>
+
+  <!-- Web-UI -->
+  <text class="label" x="52" y="596">Web-UI — roomcards/ (Flask)</text>
+  <rect class="ui" x="52" y="610" width="216" height="86"/>
+  <text class="label" x="68" y="634">web_api.py</text>
+  <text class="small" x="68" y="654">REST-Endpunkte</text>
+  <text class="small" x="68" y="672">Rooms, Settings, Preview</text>
+  <rect class="ui" x="284" y="610" width="216" height="86"/>
+  <text class="label" x="300" y="634">web_server.py</text>
+  <text class="small" x="300" y="654">Flask-Server</text>
+  <text class="small" x="300" y="672">liefert web/ aus</text>
+  <rect class="ui" x="516" y="610" width="216" height="86"/>
+  <text class="label" x="532" y="634">web_launcher.py</text>
+  <text class="small" x="532" y="654">Subprozess-Start</text>
+  <text class="small" x="532" y="672">Privatbrowser-Handoff</text>
+
+  <!-- Anwendungslogik -->
+  <text class="label" x="52" y="734">Anwendungslogik</text>
+  <rect class="logic" x="52" y="748" width="330" height="86"/>
+  <text class="label" x="68" y="772">room_playback.py</text>
+  <text class="small" x="68" y="792">Room-URL zu abspielbarem Stream</text>
+  <text class="small" x="68" y="810">Aufloesung ueber yt-dlp &amp; Edge-HLS</text>
+  <rect class="logic" x="402" y="748" width="330" height="86"/>
+  <text class="label" x="418" y="772">download_strategy.py</text>
+  <text class="small" x="418" y="792">Quell-Klassifikation</text>
+  <text class="small" x="418" y="810">einzige Quelle fuer Runner-Wahl</text>
+
+  <rect class="logic" x="52" y="850" width="330" height="86"/>
+  <text class="label" x="68" y="874">runtime/settings.py</text>
+  <text class="small" x="68" y="894">einziger State-Store</text>
+  <text class="small" x="68" y="912">Settings, Historie, Heartbeat, Inbox</text>
+  <rect class="logic" x="402" y="850" width="330" height="86"/>
+  <text class="label" x="418" y="874">roomlist_client.py</text>
+  <text class="small" x="418" y="894">Chaturbate-API</text>
+  <text class="small" x="418" y="912">max. 90 Rooms, 1 Hashtag je Seite</text>
+
+  <!-- Worker -->
+  <text class="label" x="52" y="974">Hintergrund-Worker</text>
+  <rect class="worker" x="52" y="988" width="216" height="96"/>
+  <text class="label" x="68" y="1012">dl_cb.py</text>
+  <text class="small" x="68" y="1032">yt-dlp, Room-URLs</text>
+  <text class="small" x="68" y="1050">Loudness, Freeze-Erkennung</text>
+  <text class="small" x="68" y="1068">benennt .mkv automatisch</text>
+  <rect class="worker" x="284" y="988" width="216" height="96"/>
+  <text class="label" x="300" y="1012">hls_download.py</text>
+  <text class="small" x="300" y="1032">ffmpeg, HLS-Master</text>
+  <text class="small" x="300" y="1050">beste Variante, Copy-Mux</text>
+  <text class="small" x="300" y="1068">Dateiname waehlbar</text>
+  <rect class="worker" x="516" y="988" width="216" height="96"/>
+  <text class="label" x="532" y="1012">video_dl/</text>
+  <text class="small" x="532" y="1032">eigener Extraktor</text>
+  <text class="small" x="532" y="1050">hls, sidx, host_adapter</text>
+  <text class="small" x="532" y="1068">Einstieg: dl_video_dl.py</text>
+
+  <!-- Nachbearbeitung / Video-Transformation -->
+  <text class="label" x="52" y="1120">Video-Transformation &amp; Gap-Tracking</text>
+  <rect class="logic" x="52" y="1136" width="330" height="68"/>
+  <text class="label" x="68" y="1158">video_converter.py</text>
+  <text class="small" x="68" y="1176">4K zu 2K/1440p (NVENC / libx264)</text>
+  <text class="tiny" x="68" y="1192">automatische Skalierung nach Aufnahme</text>
+
+  <rect class="logic" x="402" y="1136" width="330" height="68"/>
+  <text class="label" x="418" y="1158">video_trim.py</text>
+  <text class="small" x="418" y="1176">Nicht-destruktiver Schnitt via FFmpeg</text>
+  <text class="tiny" x="418" y="1192">Entfernt Silence- &amp; Freeze-Intervalle</text>
+
+  <rect class="logic" x="52" y="1212" width="330" height="60"/>
+  <text class="label" x="68" y="1232">media_state.py</text>
+  <text class="small" x="68" y="1250">MediaStateTracker: Video/Bild/Offline-Gaps</text>
+
+  <rect class="pending" x="402" y="1212" width="330" height="60"/>
+  <text class="label" x="418" y="1232">dvr_handoff.py</text>
+  <text class="small" x="418" y="1250">atomare Segmentuebergabe · fertig + getestet</text>
+
+  <!-- Externe Abhaengigkeiten -->
+  <text class="label" x="52" y="1302">Laufzeit und externe Werkzeuge</text>
+  <rect class="external" x="52" y="1318" width="216" height="68"/>
+  <text class="label" x="68" y="1340">ffmpeg / ffprobe</text>
+  <text class="small" x="68" y="1358">Mux, Transcode, Filter, Probe</text>
+  <text class="tiny" x="68" y="1374">Bundle bevorzugt, PATH-Fallback</text>
+  <rect class="external" x="284" y="1318" width="216" height="68"/>
+  <text class="label" x="300" y="1340">yt-dlp</text>
+  <text class="small" x="300" y="1358">Stream-Aufloesung</text>
+  <text class="tiny" x="300" y="1374">CLI und Python-Modul</text>
+  <rect class="external" x="516" y="1318" width="216" height="68"/>
+  <text class="label" x="532" y="1340">flet / flet-video</text>
+  <text class="small" x="532" y="1358">UI-Framework</text>
+  <text class="tiny" x="532" y="1374">0.85–0.86, gleiche Version</text>
+
+  <rect class="box" x="52" y="1398" width="680" height="74"/>
+  <text class="label" x="68" y="1420">runtime/core.py &amp; runtime/browser.py</text>
+  <text class="small" x="68" y="1438">core: app_path(), resolve_command(), terminate_process_tree(), build_main_entry_command()</text>
+  <text class="small" x="68" y="1456">browser: open_url() mit Private-Mode-Flags fuer Brave, Edge, Chrome, Firefox</text>
+
+  <!-- Verbindungen Links -->
+  <path class="line" d="M 217 254 L 217 300"/>
+  <path class="line" d="M 217 402 L 217 448"/>
+  <path class="line" d="M 567 254 L 567 300"/>
+  <path class="line" d="M 567 402 L 567 448"/>
+  <path class="dash" d="M 567 558 L 567 604"/>
+  <path class="line" d="M 217 558 L 217 742"/>
+  <path class="line" d="M 567 696 L 567 742"/>
+  <path class="line" d="M 567 834 L 400 982"/>
+  <path class="line" d="M 567 834 L 592 982"/>
+  <path class="line" d="M 160 1084 L 160 1130"/>
+
+  <!-- ══════════ RECHTS: ABLAUF ══════════ -->
+  <rect class="panel" x="800" y="100" width="772" height="1425"/>
+  <text class="section" x="824" y="136">Laufzeitablauf</text>
+
+  <rect class="accent" x="1046" y="170" width="280" height="56"/>
+  <text class="label" x="1186" y="204" text-anchor="middle">Nutzer fuegt Quelle hinzu</text>
+
+  <rect class="box" x="1046" y="256" width="280" height="66"/>
+  <text class="label" x="1186" y="282" text-anchor="middle">add_sources()</text>
+  <text class="small" x="1186" y="304" text-anchor="middle">to_media_src() normalisiert</text>
+
+  <polygon class="decision" points="1186,352 1326,412 1186,472 1046,412"/>
+  <text class="label" x="1186" y="406" text-anchor="middle">Room-URL?</text>
+  <text class="small" x="1186" y="428" text-anchor="middle">ROOM_URL_RE</text>
+
+  <rect class="logic" x="840" y="500" width="290" height="76"/>
+  <text class="label" x="985" y="526" text-anchor="middle">room_playback</text>
+  <text class="small" x="985" y="548" text-anchor="middle">yt-dlp loest Stream-URL auf</text>
+  <text class="small" x="985" y="566" text-anchor="middle">Edge-HLS fuer synchronen Ton</text>
+  <text class="small" x="905" y="490">ja</text>
+
+  <rect class="box" x="1250" y="500" width="290" height="76"/>
+  <text class="label" x="1395" y="526" text-anchor="middle">direkte Quelle</text>
+  <text class="small" x="1395" y="548" text-anchor="middle">Datei, HLS oder Playlist</text>
+  <text class="small" x="1395" y="566" text-anchor="middle">unveraendert uebernommen</text>
+  <text class="small" x="1400" y="490">nein</text>
+
+  <rect class="ui" x="1046" y="606" width="280" height="66"/>
+  <text class="label" x="1186" y="632" text-anchor="middle">Player-Karte anlegen</text>
+  <text class="small" x="1186" y="654" text-anchor="middle">player_render_mixin (Slider, Buttons)</text>
+
+  <rect class="accent" x="1046" y="706" width="280" height="56"/>
+  <text class="label" x="1186" y="740" text-anchor="middle">Roomcards oeffnen</text>
+
+  <polygon class="decision" points="1186,786 1326,846 1186,906 1046,846"/>
+  <text class="label" x="1186" y="840" text-anchor="middle">Oberflaeche?</text>
+  <text class="small" x="1186" y="862" text-anchor="middle">Flet oder Web-UI</text>
+
+  <rect class="box" x="840" y="934" width="290" height="76"/>
+  <text class="label" x="985" y="960" text-anchor="middle">RoomcardsBrowser</text>
+  <text class="small" x="985" y="982" text-anchor="middle">Flet-Dialog oder Standalone</text>
+  <text class="small" x="985" y="1000" text-anchor="middle">Callbacks als Handoff</text>
+
+  <rect class="ui" x="1250" y="934" width="290" height="76"/>
+  <text class="label" x="1395" y="960" text-anchor="middle">Web-UI (Flask / web/)</text>
+  <text class="small" x="1395" y="982" text-anchor="middle">web_server + web_api + web_launcher</text>
+  <text class="small" x="1395" y="1000" text-anchor="middle">Handoff ueber Inbox + Heartbeat</text>
+
+  <rect class="logic" x="1046" y="1044" width="280" height="76"/>
+  <text class="label" x="1186" y="1070" text-anchor="middle">download_strategy</text>
+  <text class="small" x="1186" y="1092" text-anchor="middle">Quelle klassifizieren</text>
+  <text class="small" x="1186" y="1110" text-anchor="middle">Runner und Werkzeuge pruefen</text>
+
+  <polygon class="decision" points="1186,1150 1346,1214 1186,1278 1026,1214"/>
+  <text class="label" x="1186" y="1208" text-anchor="middle">Welcher Runner?</text>
+  <text class="small" x="1186" y="1230" text-anchor="middle">strategy.runner</text>
+
+  <rect class="worker" x="828" y="1318" width="220" height="82"/>
+  <text class="label" x="938" y="1344" text-anchor="middle">dl_cb</text>
+  <text class="small" x="938" y="1366" text-anchor="middle">Chaturbate-Rooms</text>
+  <text class="small" x="938" y="1384" text-anchor="middle">yt-dlp + ffmpeg + Loudness</text>
+
+  <rect class="worker" x="1076" y="1318" width="220" height="82"/>
+  <text class="label" x="1186" y="1344" text-anchor="middle">hls_download</text>
+  <text class="small" x="1186" y="1366" text-anchor="middle">HLS-Master</text>
+  <text class="small" x="1186" y="1384" text-anchor="middle">beste Variante, Copy</text>
+
+  <rect class="worker" x="1324" y="1318" width="220" height="82"/>
+  <text class="label" x="1434" y="1344" text-anchor="middle">video_dl</text>
+  <text class="small" x="1434" y="1366" text-anchor="middle">Host-Adapter-Quellen</text>
+  <text class="small" x="1434" y="1384" text-anchor="middle">eigener Extraktor</text>
+
+  <rect class="box" x="1046" y="1430" width="280" height="74"/>
+  <text class="label" x="1186" y="1454" text-anchor="middle">Download-Panel &amp; Post-Processing</text>
+  <text class="small" x="1186" y="1474" text-anchor="middle">Fortschritt, Log, Keep/Delete</text>
+  <text class="tiny" x="1186" y="1492" text-anchor="middle">Optionale 4K-Skalierung &amp; Silence/Freeze-Trim</text>
+
+  <path class="line" d="M 1186 226 L 1186 250"/>
+  <path class="line" d="M 1186 322 L 1186 346"/>
+  <path class="line" d="M 1046 412 L 985 412 L 985 494"/>
+  <path class="line" d="M 1326 412 L 1395 412 L 1395 494"/>
+  <path class="line" d="M 985 576 L 985 600 L 1046 630"/>
+  <path class="line" d="M 1395 576 L 1395 600 L 1326 630"/>
+  <path class="line" d="M 1186 672 L 1186 700"/>
+  <path class="line" d="M 1186 762 L 1186 780"/>
+  <path class="line" d="M 1046 846 L 985 846 L 985 928"/>
+  <path class="line" d="M 1326 846 L 1395 846 L 1395 928"/>
+  <path class="line" d="M 985 1010 L 985 1030 L 1046 1070"/>
+  <path class="line" d="M 1395 1010 L 1395 1030 L 1326 1070"/>
+  <path class="line" d="M 1186 1120 L 1186 1144"/>
+  <path class="line" d="M 1026 1214 L 938 1214 L 938 1312"/>
+  <path class="line" d="M 1186 1278 L 1186 1312"/>
+  <path class="line" d="M 1346 1214 L 1434 1214 L 1434 1312"/>
+  <path class="line" d="M 938 1400 L 938 1464 L 1040 1464"/>
+  <path class="line" d="M 1186 1400 L 1186 1424"/>
+  <path class="line" d="M 1434 1400 L 1434 1464 L 1332 1464"/>
+</svg>

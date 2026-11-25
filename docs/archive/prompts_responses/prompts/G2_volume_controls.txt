@@ -1,0 +1,12 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (G2 - volume-controls Restaufgaben):
+- Komplettiere volume control features: per-card mute, global master volume, persist in settings.
+- Suche in player_render_mixin und player_state_mixin.
+Zieldateien (Pflicht, vor Ausführung per Glob/Read prüfen):
+- refactor/player/player_render_mixin.py
+- refactor/player/player_state_mixin.py
+- refactor/runtime/settings.py (Persistenz)
+Verifikation: py_compile + patch + commit.
+Hinweis: Vor Ausführung auf Struktur gemäß docs/prompts/_TEMPLATE.md heben (Blöcke A–E ergänzen).

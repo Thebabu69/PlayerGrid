@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>PlayerGrid UI - Maximal kompakter Footer & Trimmer-Vorschau</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: #0B0F19; color: #F8FAFC; width: 1400px; height: 900px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+
+  /* 1. Header (34px) */
+  .header {
+    height: 34px; background: #0F172A; border-bottom: 1px solid #1E293B;
+    display: flex; align-items: center; padding: 0 10px; gap: 8px; user-select: none;
+  }
+  .branding {
+    display: flex; align-items: center; gap: 5px; background: #1E293B; border: 1px solid #334155;
+    padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: #F8FAFC; letter-spacing: 0.5px;
+  }
+  .branding .dot { width: 5px; height: 5px; border-radius: 50%; background: #10B981; }
+  .menu-btn { display: flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 500; color: #E2E8F0; cursor: pointer; }
+  .menu-btn:hover { background: #1E293B; color: #FFFFFF; }
+  .menu-btn .chevron { font-size: 8px; color: #94A3B8; }
+  .divider { width: 1px; height: 14px; background: #334155; margin: 0 2px; }
+
+  .cols-dropdown-btn {
+    display: flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 4px;
+    background: #1E293B; border: 1px solid #334155; font-size: 10.5px; font-weight: 600; color: #38BDF8; cursor: pointer;
+  }
+
+  .volume-pill { display: flex; align-items: center; gap: 5px; background: #1E293B; border: 1px solid #334155; padding: 2px 7px; border-radius: 999px; font-size: 10px; }
+  .volume-slider { width: 60px; height: 3px; background: #334155; border-radius: 2px; position: relative; }
+  .volume-fill { width: 80%; height: 100%; background: #38BDF8; border-radius: 2px; }
+  .volume-thumb { width: 7px; height: 7px; border-radius: 50%; background: #FFFFFF; position: absolute; right: 20%; top: -2px; }
+
+  .rec-badge { display: flex; align-items: center; gap: 4px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); padding: 2px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: #F87171; }
+  .rec-dot { width: 5px; height: 5px; border-radius: 50%; background: #EF4444; }
+
+  .traffic-chip { display: flex; align-items: center; gap: 6px; background: #1E293B; border: 1px solid #334155; padding: 2px 7px; border-radius: 4px; font-size: 10px; color: #94A3B8; }
+  .clear-btn { margin-left: auto; background: transparent; border: 1px solid #334155; border-radius: 4px; padding: 2px 6px; color: #94A3B8; cursor: pointer; font-size: 10px; }
+
+  /* 2. Grid Area: Füllt nun 100% des verfügbaren Raums ohne Leerraum darunter aus! */
+  .grid-area {
+    flex: 1; padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0B0F19;
+  }
+  .player-card {
+    background: #1E293B; border: 1.5px solid #22C55E; border-radius: 6px; position: relative; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card-top { height: 26px; background: rgba(15, 23, 42, 0.85); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 10.5px; }
+  .card-badge { padding: 1px 4px; border-radius: 3px; font-size: 8px; font-weight: 700; }
+  .card-badge.rec { background: rgba(239, 68, 68, 0.25); color: #F87171; }
+  .card-badge.stream { background: rgba(3, 105, 161, 0.35); color: #38BDF8; }
+
+  .video-preview {
+    flex: 1; background: #020617; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  /* Simuliertes Video-Bild */
+  .mock-stream-bg {
+    width: 100%; height: 100%; object-fit: cover; opacity: 0.85;
+    background: radial-gradient(circle at center, #1E293B 0%, #020617 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #475569; font-size: 14px; font-weight: 600;
+  }
+
+  .card-bottom { height: 28px; background: rgba(15, 23, 42, 0.85); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+  .card-ctrls { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #94A3B8; }
+  .card-ctrls button { background: none; border: none; color: #E2E8F0; cursor: pointer; }
+
+  /* 3. Maximal kompakter Download-Footer (NUR 68px hoch, kein leerer Raum!) */
+  .download-panel-compact {
+    height: 72px;
+    background: #0F172A;
+    border-top: 1px solid #1E293B;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Header-Zeile nur 20px */
+  .dl-header-compact {
+    height: 20px;
+    background: #162032;
+    border-bottom: 1px solid #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  .dl-tabs-compact { display: flex; align-items: center; gap: 4px; }
+  .tab-pill {
+    padding: 1px 6px; border-radius: 3px; font-size: 9.5px; font-weight: 600; color: #94A3B8; cursor: pointer;
+  }
+  .tab-pill.active { background: #0284C7; color: #FFFFFF; }
+  .tab-pill:hover:not(.active) { background: #1E293B; color: #E2E8F0; }
+
+  /* Listenbereich mit exakter Passung (1-2 Zeilen, je 24px) */
+  .dl-list-compact {
+    flex: 1; padding: 2px 8px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .dl-row-slim {
+    height: 24px;
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 3px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+  }
+  .dl-row-slim:hover { border-color: #475569; background: #223046; }
+  .dl-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .dl-dot.rec { background: #EF4444; }
+  .dl-dot.done { background: #10B981; }
+
+  .dl-col-title { width: 140px; font-weight: 600; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dl-col-file { width: 220px; color: #94A3B8; font-family: Consolas, monospace; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .dl-col-bar { flex: 1; display: flex; align-items: center; gap: 8px; }
+  .dl-bar-track { flex: 1; height: 3px; background: #334155; border-radius: 2px; overflow: hidden; }
+  .dl-bar-prog { height: 100%; }
+  .dl-bar-prog.rec { width: 68%; background: #EF4444; }
+  .dl-bar-prog.done { width: 100%; background: #10B981; }
+  .dl-meta-text { font-size: 9px; color: #94A3B8; font-family: Consolas, monospace; white-space: nowrap; }
+
+  .dl-col-btns { display: flex; align-items: center; gap: 3px; }
+  .slim-btn {
+    background: #0F172A; border: 1px solid #334155; border-radius: 3px; padding: 1px 5px;
+    font-size: 9px; font-weight: 600; color: #CBD5E1; cursor: pointer;
+  }
+  .slim-btn:hover { background: #38BDF8; color: #0F172A; }
+
+  /* 4. Schnitt-Dialog: Bild-in-Bild / Live-Vorschau integriert! */
+  /* Man sieht das Video DIREKT während des Schnitts! */
+  .modal-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(11, 15, 25, 0.65); backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .trim-modal-integrated {
+    width: 780px;
+    background: #0F172A;
+    border: 1.5px solid #38BDF8;
+    border-radius: 8px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .trim-modal-header {
+    height: 32px; background: #1E293B; border-bottom: 1px solid #334155;
+    padding: 0 10px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; font-weight: 700; color: #F8FAFC;
+  }
+
+  .trim-modal-content {
+    display: flex; gap: 12px; padding: 12px;
+  }
+
+  /* Integrierter Video-Player links im Dialog: Bild bleibt 100% sichtbar! */
+  .trim-video-pane {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .trim-video-screen {
+    width: 320px; height: 180px; background: #020617; border: 1px solid #334155; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .trim-video-scrub-bar {
+    width: 100%; height: 4px; background: #334155; position: absolute; bottom: 0;
+  }
+  .trim-video-scrub-fill {
+    width: 45%; height: 100%; background: #FACC15;
+  }
+  .trim-video-ctrls {
+    display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: #94A3B8;
+  }
+
+  /* Schnitt-Bedienfeld rechts */
+  .trim-controls-pane {
+    flex: 1; display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .timeline-box-mini {
+    background: #1E293B; border: 1px solid #334155; border-radius: 5px; padding: 6px 8px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .timeline-bar-sm {
+    height: 10px; background: #334155; border-radius: 2px; position: relative; overflow: hidden;
+  }
+  .cut-zone-keep {
+    position: absolute; left: 15%; width: 55%; height: 100%; background: rgba(16, 185, 129, 0.5);
+    border-left: 2px solid #10B981; border-right: 2px solid #10B981;
+  }
+  .playhead-marker {
+    position: absolute; left: 45%; top: 0; bottom: 0; width: 2px; background: #FACC15;
+  }
+
+  .interval-row-sm {
+    background: #1E293B; border: 1px solid #334155; border-radius: 4px; padding: 6px 8px;
+    display: flex; align-items: center; justify-content: space-between; font-size: 10.5px;
+  }
+  .inp-time-sm {
+    width: 65px; height: 22px; background: #0F172A; border: 1px solid #475569; border-radius: 3px;
+    color: #FFF; text-align: center; font-size: 10.5px; font-family: Consolas, monospace; font-weight: 600;
+  }
+  .btn-pos-take {
+    background: #0284C7; border: none; border-radius: 3px; color: #FFF; padding: 3px 6px;
+    font-size: 9.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn-pos-take:hover { background: #38BDF8; color: #020617; }
+
+  .trim-modal-footer {
+    height: 38px; background: #1E293B; border-top: 1px solid #334155; padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between; font-size: 10px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. Header Bar -->
+  <div class="header">
+    <div class="branding">
+      <div class="dot"></div>
+      <span>PLAYERGRID</span>
+    </div>
+
+    <div class="menu-btn">Datei <span class="chevron">▾</span></div>
+    <div class="menu-btn">Aufnahmen <span class="chevron">▾</span></div>
+    <div class="menu-btn">Downloads <span class="chevron">▾</span></div>
+    <div class="menu-btn">Roomcards <span class="chevron">▾</span></div>
+
+    <div class="divider"></div>
+
+    <div class="cols-dropdown-btn">
+      <span>⊞</span>
+      <span>2 Spalten</span>
+      <span style="font-size: 7px;">▾</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="volume-pill">
+      <span>🔊</span>
+      <div class="volume-slider">
+        <div class="volume-fill"></div>
+        <div class="volume-thumb"></div>
+      </div>
+      <span class="volume-text">80%</span>
+    </div>
+
+    <div class="rec-badge">
+      <div class="rec-dot"></div>
+      <span>● REC (1)</span>
+    </div>
+
+    <div class="traffic-chip">
+      <span>⚡ 2.1 MB/s</span>
+      <span style="color:#475569;">|</span>
+      <span>📦 842 MB</span>
+    </div>
+
+    <button class="clear-btn">🧹 Alle beenden</button>
+  </div>
+
+  <!-- 2. Grid Area: Füllt nun den gesamten Bereich sauber aus -->
+  <div class="grid-area">
+    <div class="player-card">
+      <div class="card-top">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="card-badge rec">● AUFNAHME</div>
+          <span style="color:#10B981;font-size:11px;">🔊</span>
+          <span style="font-weight:600;">lana_lee</span>
+        </div>
+        <div style="display:flex; gap:3px;">
+          <button style="background:none;border:none;color:#FFF;cursor:pointer;">⭐</button>
+          <button style="background:none;border:none;color:#FFF;cursor:pointer;">⛶</button>
+          <button style="background:none;border:none;color:#FFF;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div class="video-preview">
+        <div class="mock-stream-bg">Live Stream 1 (1080p 60fps)</div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-ctrls">
+          <button>⏸</button>
+          <button>🔊</button>
+          <span style="font-size:9px;font-family:monospace;color:#F87171;">● REC 01:14:22</span>
+        </div>
+        <div class="card-ctrls">
+          <span style="background:#334155;padding:1px 4px;border-radius:2px;font-size:8.5px;">1.0x</span>
+          <button>⛶</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-card" style="border-color:#334155;">
+      <div class="card-top">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="card-badge stream">STREAM</div>
+          <span style="color:#64748B;font-size:11px;">🔇</span>
+          <span style="font-weight:600;">sweet_maya</span>
+        </div>
+        <div style="display:flex; gap:3px;">
+          <button style="background:none;border:none;color:#FFF;cursor:pointer;">⭐</button>
+          <button style="background:none;border:none;color:#FFF;cursor:pointer;">⛶</button>
+          <button style="background:none;border:none;color:#FFF;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div class="video-preview">
+        <div class="mock-stream-bg">Live Stream 2 (1080p 60fps)</div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-ctrls">
+          <button>⏸</button>
+          <button>🔇</button>
+          <span style="font-size:9px;font-family:monospace;color:#94A3B8;">00:45:10</span>
+        </div>
+        <div class="card-ctrls">
+          <span style="background:#334155;padding:1px 4px;border-radius:2px;font-size:8.5px;">1.0x</span>
+          <button>⛶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Maximal kompakter Download-Footer (NUR 72px hoch, kein toter Raum!) -->
+  <!-- Reiter "Alle" entfernt! Nur noch "Aktiv (1)" und "Fertig (1)" -->
+  <div class="download-panel-compact">
+    <div class="dl-header-compact">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-weight:700;">📥 Downloads & Aufnahmen</span>
+        <span style="color:#38BDF8; font-size:9.5px;">(1 aktiv • ⚡ 2.1 MB/s)</span>
+      </div>
+      <div class="dl-tabs-compact">
+        <!-- 'Alle' wurde entfernt! -->
+        <div class="tab-pill active">Aktiv (1)</div>
+        <div class="tab-pill">Fertig (1)</div>
+        <div style="width:1px;height:10px;background:#334155;margin:0 2px;"></div>
+        <span style="color:#64748B; font-size:9px;">Ziel: E:\Downloads</span>
+        <span style="color:#94A3B8; font-size:8px; margin-left:4px;">▼</span>
+      </div>
+    </div>
+
+    <div class="dl-list-compact">
+      <!-- Zeile 1: Extrem schlank (24px hoch) -->
+      <div class="dl-row-slim">
+        <div class="dl-dot rec"></div>
+        <div class="dl-col-title">lana_lee</div>
+        <div class="dl-col-file">lana_lee__20261016_214343.part2.mkv</div>
+        <div class="dl-col-bar">
+          <div class="dl-bar-track">
+            <div class="dl-bar-prog rec"></div>
+          </div>
+          <div class="dl-meta-text">68% • ⚡ 2.1 MB/s • 842 MB • 01:14:22</div>
+        </div>
+        <div class="dl-col-btns">
+          <button class="slim-btn">▶ Grid</button>
+          <button class="slim-btn">📁</button>
+          <button class="slim-btn" style="color:#F59E0B;">✂ Trim</button>
+          <button class="slim-btn" style="color:#EF4444;">⏹ Stopp</button>
+        </div>
+      </div>
+
+      <!-- Zeile 2: Fertiggestellt -->
+      <div class="dl-row-slim">
+        <div class="dl-dot done"></div>
+        <div class="dl-col-title">sweet_maya</div>
+        <div class="dl-col-file">sweet_maya__20261016_201201.mkv</div>
+        <div class="dl-col-bar">
+          <div class="dl-bar-track">
+            <div class="dl-bar-prog done"></div>
+          </div>
+          <div class="dl-meta-text" style="color:#10B981;">100% • Fertiggestellt (1.1 GB)</div>
+        </div>
+        <div class="dl-col-btns">
+          <button class="slim-btn" style="color:#10B981;">▶ Play</button>
+          <button class="slim-btn">📁</button>
+          <button class="slim-btn" style="color:#F59E0B;">✂ Trim</button>
+          <button class="slim-btn" style="color:#94A3B8;">🗑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Bild-in-Bild Schnitt-Dialog (Video ist DIREKT im Trimmer sichtbar!) -->
+  <div class="modal-overlay">
+    <div class="trim-modal-integrated">
+      <div class="trim-modal-header">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="color:#F59E0B;">✂</span>
+          <span>Video manuell trimmen: sweet_maya__20261016_201201.mkv</span>
+        </div>
+        <span style="cursor:pointer; color:#94A3B8; font-size:12px;">✕</span>
+      </div>
+
+      <div class="trim-modal-content">
+        <!-- Linke Seite: Aktives Video-Vorschaufenster -->
+        <div class="trim-video-pane">
+          <div class="trim-video-screen">
+            <span style="color:#94A3B8; font-size:12px;">▶ Video-Vorschau aktiv</span>
+            <div class="trim-video-scrub-bar">
+              <div class="trim-video-scrub-fill"></div>
+            </div>
+          </div>
+          <div class="trim-video-ctrls">
+            <div style="display:flex; gap:6px;">
+              <button style="background:#1E293B;border:1px solid #334155;color:#FFF;border-radius:3px;padding:2px 6px;cursor:pointer;">⏯</button>
+              <button style="background:#1E293B;border:1px solid #334155;color:#FFF;border-radius:3px;padding:2px 6px;cursor:pointer;">-5s</button>
+              <button style="background:#1E293B;border:1px solid #334155;color:#FFF;border-radius:3px;padding:2px 6px;cursor:pointer;">+5s</button>
+            </div>
+            <span style="font-family:Consolas; color:#FACC15; font-weight:600;">Playhead: 00:45:10</span>
+          </div>
+        </div>
+
+        <!-- Rechte Seite: Schnittmarken & Zeitleiste -->
+        <div class="trim-controls-pane">
+          <div class="timeline-box-mini">
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:#94A3B8;">
+              <span>00:00</span>
+              <span style="color:#10B981; font-weight:700;">[ 00:15:00 ── Schnitt ── 01:10:00 ]</span>
+              <span>01:30:00</span>
+            </div>
+            <div class="timeline-bar-sm">
+              <div class="cut-zone-keep"></div>
+              <div class="playhead-marker"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; font-size:10.5px;">
+            <label style="display:flex; align-items:center; gap:4px; color:#10B981; cursor:pointer; font-weight:600;">
+              <input type="radio" name="m" checked style="accent-color:#10B981;"> Behalten
+            </label>
+            <label style="display:flex; align-items:center; gap:4px; color:#94A3B8; cursor:pointer;">
+              <input type="radio" name="m" style="accent-color:#EF4444;"> Herausschneiden
+            </label>
+          </div>
+
+          <div class="interval-row-sm">
+            <span style="font-weight:700; color:#CBD5E1;">#1</span>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <span style="color:#94A3B8; font-size:10px;">Start:</span>
+              <input type="text" class="inp-time-sm" value="00:15:00">
+              <button class="btn-pos-take" title="Übernimmt die aktuelle Abspielposition des Videos">⏱ Pos</button>
+            </div>
+            <span style="color:#64748B;">➔</span>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <span style="color:#94A3B8; font-size:10px;">Ende:</span>
+              <input type="text" class="inp-time-sm" value="01:10:00">
+              <button class="btn-pos-take" title="Übernimmt die aktuelle Abspielposition des Videos">⏱ Pos</button>
+            </div>
+            <button style="background:none; border:none; color:#EF4444; cursor:pointer; font-size:12px;">✕</button>
+          </div>
+
+          <button style="align-self:flex-start; background:#1E293B; border:1px solid #334155; border-radius:3px; padding:3px 8px; color:#38BDF8; font-size:10px; cursor:pointer;">
+            + Weiteres Intervall
+          </button>
+        </div>
+      </div>
+
+      <div class="trim-modal-footer">
+        <span style="color:#10B981; font-weight:500;">⚡ Verlustfreier Concat-Schnitt (in < 2 Sekunden)</span>
+        <div style="display:flex; gap:6px;">
+          <button style="background:transparent; border:1px solid #475569; border-radius:4px; padding:4px 10px; color:#CBD5E1; cursor:pointer;">Abbrechen</button>
+          <button style="background:#0284C7; border:none; border-radius:4px; padding:4px 14px; color:#FFF; font-weight:700; cursor:pointer;">Jetzt schneiden</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

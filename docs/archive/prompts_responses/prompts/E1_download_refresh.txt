@@ -1,0 +1,11 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (E1 - download-refresh loop):
+- Lies refactor/player/player_download_mixin.py und finde _download_refresh_loop().
+- Entferne nur die einzelne return-Anweisung im except-Block, so dass transient errors die Schleife nicht dauerhaft stoppt.
+- Führe lokal python -m py_compile refactor/player/player_download_mixin.py aus.
+Erwartete Ausgabe:
+- Kurze Zusammenfassung der Änderung (1–2 Sätze).
+- Genaue Patch-Diff (unified diff) und PowerShell Git-Befehle zum Commit (inkl. Co-authored-by trailer).
+Hinweis: Arbeite offline, keine Network-Calls. Antworten auf Deutsch.

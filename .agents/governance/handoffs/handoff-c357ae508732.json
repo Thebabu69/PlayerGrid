@@ -1,0 +1,15 @@
+{
+  "id": "handoff-c357ae508732",
+  "channel": "coordinator",
+  "dispatch_id": "dispatch-20261109-073209-e33de09a",
+  "sender": "tester",
+  "status": "done",
+  "evidence": [
+    "Red test test_rapid_confirmed_recording_closes_schedule_one_finalization_and_one_teardown failed before source change: expected one finalization, observed two."
+  ],
+  "changed_files": [
+    "tests/player/test_active_recording_close_regression.py"
+  ],
+  "notes": "Scheduler-backed headless reproduction; no external acceptance.",
+  "created_at": "2026-11-09T07:32:51+00:00"
+}

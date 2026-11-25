@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-073316-804471a6",
+  "channel": "coordinator",
+  "recipient": "tester",
+  "task": "Unabhängige Green-Verifikation für den Duplicate-Close-Guard: führe py_compile src/ui/player_window_mixin.py, tests/player/test_active_recording_close_regression.py und tests/verify_player_grid.py aus. Bestätige eine Finalisierung/ein Teardown bei zwei Close-Requests sowie unveränderte fehlende-Datei-/Dispatcher-Negativpfade. Keine Dateien ändern.",
+  "write_scope": [
+    "tests/"
+  ],
+  "forbidden": "Keine src/docs ändern; keine externe Abnahme behaupten.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:33:16+00:00",
+  "handoff_id": "handoff-5f90caf089ce",
+  "updated_at": "2026-11-09T07:33:42+00:00"
+}

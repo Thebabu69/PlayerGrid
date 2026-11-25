@@ -1,0 +1,16 @@
+{
+  "id": "dispatch-20261109-073039-8714bea9",
+  "channel": "coordinator",
+  "recipient": "planner",
+  "task": "Korrigiere ausschließlich den im finalen Review gefundenen Regressionstest-Pfad in docs/active/UMSETZUNGSPLAN.md: tests\\test_active_recording_close_regression.py zu tests\\player\\test_active_recording_close_regression.py. Keine anderen Änderungen.",
+  "write_scope": [
+    "docs/active/"
+  ],
+  "forbidden": "Keine src/tests ändern; keine Statusänderungen oder externe Abnahmen vornehmen.",
+  "model": "inherit",
+  "status": "done",
+  "handoff_required": true,
+  "created_at": "2026-11-09T07:30:39+00:00",
+  "handoff_id": "handoff-cb41baacdbd8",
+  "updated_at": "2026-11-09T07:30:53+00:00"
+}

@@ -1,0 +1,7 @@
+﻿Bevor ich weitermache ÔÇö kurz zur Best├ñtigung meines Plans, da laut CLAUDE.md vor ├änderungen restated werden soll:
+
+**Verstehe die Aufgabe so:** In `refactor/runtime/settings.py` eine persistente Download-Queue (JSON-Datei, analog zu `download_history.json`) plus Load/Save-Funktionen erg├ñnzen. In `player_download_mixin.py` den bestehenden Dialog-Start-Flow (`start_download_from_dialog`) so anpassen, dass bei "Download bereits aktiv" (Konflikt) statt Fehlermeldung eine Warteschlangen-Eintragung erfolgt; die Refresh-Loop verarbeitet die Queue automatisch, sobald ein Slot frei wird. Andere Blocker (fehlende Tools, ung├╝ltiger Pfad) bleiben wie bisher blockierend, da diese durch Warten nicht gel├Âst werden.
+
+Das ist eine minimale, nicht-invasive ├änderung: normale Downloads starten weiterhin sofort wie bisher.
+
+Soll ich so fortfahren? Die Datei-Schreibrechte f├╝r `settings.py` wurden gerade abgelehnt/nicht gew├ñhrt ÔÇö bitte im n├ñchsten Edit-Versuch freigeben, wenn du einverstanden bist.

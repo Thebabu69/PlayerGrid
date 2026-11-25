@@ -1,0 +1,37 @@
+Kontext / Ziel
+- Repository-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+- Aktive Runtime-Location: refactor\runtime\video_dl
+- Absicht: Ergänze die vorhandenen Dateien in refactor\runtime mit allen nützlichen, getesteten Helferfunktionen aus dem früheren video_dl-Projekt (HLS/SIDX/Extractor/HostAdapter/CLI). Änderungen nur in refactor\runtime\video_dl/* (in-place), keine Archivverschiebungen.
+
+Aufgaben (konkret)
+1) Ergänze oder merge in-place die folgenden Funktionen (falls noch nicht vorhanden oder inkomplett):
+   - SIDX helpers: parse_byte_range, parse_sidx_data (sidx.py)
+   - Extractor helpers: extract_video_id, fetch_youtubei_player_response, extract_ranges_from_player_response, fetch_and_parse_sidx, select_best_format_with_ytdlp, get_video_info_with_ytdlp, build_range_headers_for_chunks, download_chunks_parallel (extractor.py)
+   - HLS helpers: parse_hls_manifest_from_text, parse_hls_manifest_from_url, detect_drm_in_hls, select_best_variant, get_variant_segments, download_segments_parallel, transmux_with_ffmpeg, download_hls (hls.py)
+   - HostAdapter types: HostAdapter, HostAdapterRegistry (host_adapter.py)
+   - CLI: ensure cli.py exposes a main() compatible with existing invocation patterns (build_main_entry_command("--run-video-dl", ...)).
+   - Package __init__: export convenient symbols but do not shadow existing runtime names.
+2) Verwende lazy imports für heavy libs (requests, m3u8, yt_dlp) — importiere erst innerhalb der Funktionen, die sie benötigen. Bei fehlendem Modul: liefere klaren Runtime-Fehler (RuntimeError) mit pip install-Hinweis.
+3) Behalte deutsche UI‑Strings unverändert und folge 4‑Spaces, snake_case.
+4) Wenn Signaturen inkompatibel sind, erstelle Kompatibilitäts-Wrapper mit der alten Signatur, die die neue Implementierung aufruft.
+5) Erzeuge für jede logische Änderung einen kleinen Commit mit klarer Message und folgender Trailerzeile:
+   Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+Verifikation
+- Nach Anwendung der Patches ausführen (lokal):
+  python -m compileall -q refactor\runtime\video_dl refactor\runtime\dl_video_dl.py
+  python .\alt\archive\_verify_player_grid.py
+- Falls py_compile Fehler melden, listen, minimal fixen und erneut prüfen.
+
+Ausgabeformat (erwartet)
+- Reihenfolge der Commits (nummeriert) mit PowerShell git-Kommandos zum Ausführen.
+- Unified diffs oder volle Datei-Inhalte für jede Änderung.
+- Risk/Rollback-Anweisungen.
+
+Einschränkungen
+- Keine Netzwerk-Operationen, keine Paketinstallationen, arbeite nur offline an Quelltext.
+- Änderungen nur unter refactor\runtime\video_dl/* (Ausnahme: wenn zwingend, sehr kleine Anpassung in refactor\runtime\dl_video_dl.py oder download_strategy.py zur API-Kompatibilität).
+
+Wenn unklarheiten bestehen, antworte mit maximal 3 Wahlmöglichkeiten und warte auf Bestätigung.
+
+Ende Prompt

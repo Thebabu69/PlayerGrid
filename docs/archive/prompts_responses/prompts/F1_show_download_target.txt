@@ -1,0 +1,8 @@
+Genehmigung: Du darfst die beschriebenen Code-Änderungen vorschlagen und Patches erzeugen. WICHTIG: Keine externen Prozesse oder PowerShell starten; keine Shell-Befehle ausführen. Liefere ausschließlich Patches, Dateiänderungen, Commit-Nachrichten und Testanweisungen.
+
+Kontext: Repo-Root: E:\Neuer Ordner (2)\Neuer Ordner (2)
+Aufgabe (F1 - Download-Ziel im Dialog anzeigen):
+- Lies refactor/player/player_download_mixin.py: finde _build_download_dialog() / open_download_dialog().
+- Füge im Dialog unter dem Dateinamen-Feld eine Anzeige für das Zielverzeichnis (ft.Text mit self._display_download_dir()).
+- Minimaler UI-Änderung; Verifikation mit python -m py_compile.
+Output: Patch + Git-Befehle + kurze Tests. Deutsch.

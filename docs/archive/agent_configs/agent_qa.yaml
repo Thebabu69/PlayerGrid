@@ -1,0 +1,21 @@
+id: rcw1-qa
+role: QA / Verifier
+branch: rcw1/hybrid-roomcards
+todos:
+  - rcw1-qa-tests
+owner: team/qa
+commands:
+  - "py -3 -m py_compile src/**/*.py"
+  - "py -3 alt/archive/_verify_player_grid.py"
+  - "py -3 -m pytest tests/"
+artifacts:
+  - test reports
+  - verifier logs
+estimate: 4h
+depends_on:
+  - rcw1-launcher-integration
+  - rcw1-player-inbox-consumer
+description: |
+  Run syntax checks, headless verifier, and E2E smoke tests (write inbox → assert Player consumed).
+  Triage failures and list required stubs or API contract mismatches.
+contact: "@qa"
