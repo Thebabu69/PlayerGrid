@@ -1,7 +1,54 @@
 # Recent Changes — Stichpunkt-Übersicht
 
+Diese Datei bündelt die dokumentierten Projektänderungen chronologisch. Sie
+fasst die Entwicklung von PlayerGrid ab Oktober 2026 zusammen; ältere
+Einzelheiten aus Juli bis Anfang Oktober stehen im verlinkten Archiv. Für den
+aktuellen Implementierungs- und Abnahmestatus sind weiterhin
+[`TODO.md`](TODO.md), [`UMSETZUNGSPLAN.md`](UMSETZUNGSPLAN.md) und
+[`FUNKTIONALE_ANFORDERUNGEN.md`](FUNKTIONALE_ANFORDERUNGEN.md) maßgeblich.
+
+## Gesamtübersicht
+
+Die wesentlichen Änderungen seit Projektbeginn bis Dezember 2026:
+
+* **Player und Wiedergabe:** Multi-Stream-Grid und Karten-Lifecycle,
+  Audiofokus und Tastatur-/Playback-Steuerung, Reconnect/Reload,
+  Stream-Statusdiagnose, minimierungsbewusste Wiedergabe und Trimmer.
+* **Downloads und Aufnahmen:** getrennte HLS-/URL-Downloadpfade,
+  Hintergrund-Worker, Retry- und Prozesshärtung, wachsende Aufnahmedateien,
+  Keep/Delete-/Concat-Abläufe und Downloadpanel.
+* **Roomcards:** Umstellung auf die Web-UI und Ausbau von Suche, Filtern,
+  Favoriten, Vorschauen, Aktivitätsanzeige und Player-/Aufnahmeaktionen.
+* **Architektur und Laufzeit:** Aufteilung der Player-Verantwortlichkeiten
+  auf Mixins und Module, zentrale Session-/Settings-Verwaltung,
+  Windows-/Packaging-Unterstützung sowie sichere Pfad- und Prozessauflösung.
+* **Qualität und Projektpflege:** Regressionstests für Player, Runtime und
+  Web-UI, Headless-/Playwright-Verifikation, konsolidierte Anforderungen und
+  Umsetzungsdokumente sowie Agenten-, Governance- und Übergabeprotokolle.
+* **Abnahmegrenzen:** Automatisierte Prüfungen sind nicht gleichbedeutend mit
+  einer realen Flet-/Windows-/Live-Stream-Abnahme. Offene Punkte und der
+  jeweils belegte Stand stehen im Umsetzungsplan und TODO.
+
+## 2026-12-11
+
+* **Zuletzt gepushte Änderung:** `PlayerGrid.zip` wurde aus dem Repository
+  entfernt. Da die 354-MB-Datei auch in einem älteren, noch nicht gepushten
+  Commit lag, wurde die lokale, noch nicht veröffentlichte `main`-Historie
+  bereinigt, sodass der Blob nicht mehr übertragen wird. Der Push nach
+  `origin/main` war erfolgreich; lokale und entfernte Branches sind synchron.
+
 ## 2026-11-25
 
+* **Governance und Übergaben:** Das Repository erhielt einen
+  Dispatch-/Handoff-Ablauf mit Protokoll, Statusdateien und Testanfragen.
+  Diese Hilfsinfrastruktur ergänzt die Projektregeln und ändert nicht den
+  PlayerGrid-Laufzeitpfad.
+* **PlayerGrid-Stabilität und Roomcards:** Änderungen an Player-State,
+  Download-/Growing-File-Verarbeitung, Stream-Reconnect und Roomcards
+  verbesserten Fehlerbehandlung, Aktivitäts-/Roomlist-Verhalten und
+  UI-Aktualisierung. Ergänzende Regressionstests decken Player-, Reload-,
+  Reconnect-, Download- und Web-UI-Verträge ab. Die größeren automatisierten
+  und manuellen Abnahmen sind im Umsetzungsplan getrennt ausgewiesen.
 * **Erfüllungsstatus der Anforderungen nach Codeabgleich bereinigt:**
   FA-PL-12c, FA-DL-25 und FA-DL-26 stehen wieder als teilweise/offen, bis die
   bekannten Playback-, Panel- und A/V-Mux-Lücken geschlossen oder abgenommen
@@ -21,6 +68,78 @@
   wieder frei und wird protokolliert. Der alternative Remove-Snapshot-Pfad
   bleibt wegen seiner Regressionstest-Abdeckung erhalten. Regressionstests
   sind ergänzt, aber wegen der fehlenden Projekt-venv noch nicht ausgeführt.
+
+### Geänderte Code-Dateien im Detail
+
+* **Player-State und Aufnahmen:**
+  [`src/player/player_state_mixin.py`](../../src/player/player_state_mixin.py)
+  begrenzt Runtime-Abfragen, protokolliert fehlgeschlagene Positionsmessungen
+  und liefert den Erfolg sicherer Pause-Aufrufe zurück.
+  [`src/player/growing_file_manager.py`](../../src/player/growing_file_manager.py)
+  behandelt wachsende Aufnahmen und eingefrorene Frames am Dateiende;
+  [`src/player/player_download_mixin.py`](../../src/player/player_download_mixin.py)
+  trennt den Download-Refresh vom begrenzten Player-Runtime-Refresh und beendet
+  diesen bei zerstörter Flet-Session.
+* **Player-Identität und Lifecycle:**
+  [`src/player/player_grid.py`](../../src/player/player_grid.py) ergänzt
+  Runtime-/Session-Status; [`src/player/player_session.py`](../../src/player/player_session.py)
+  übernimmt fehlgeschlagene Pause-Aufrufe in den Playerzustand.
+  [`src/player/player_sources_mixin.py`](../../src/player/player_sources_mixin.py)
+  markiert den aktiven Player und hält Dateipfade für wachsende Quellen aktuell.
+  [`src/ui/player_window_mixin.py`](../../src/ui/player_window_mixin.py)
+  verhindert parallele Restore-Verarbeitung und bestimmt nach dem Entfernen
+  einer aktiven Kachel den nächsten aktiven Player neu.
+* **Reload und Reconnect:**
+  [`src/player/stream_reconnect_manager.py`](../../src/player/stream_reconnect_manager.py)
+  und [`src/ui/player_render_mixin.py`](../../src/ui/player_render_mixin.py)
+  verwenden eine gemeinsame Task-Sperre pro Kachel. Reload und Reconnect
+  setzen Position und Dauer zurück, aktualisieren die Playlist vor der
+  Wiedergabe und geben Sperren auch bei Fehlern frei. Ein fehlgeschlagener
+  Task-Dispatch wird protokolliert.
+* **Roomcards-Filter und Web-UI:**
+  [`src/roomcards/roomlist_client.py`](../../src/roomcards/roomlist_client.py)
+  unterstützt den Tag-Modus „ausschließen“ clientseitig.
+  [`src/runtime/settings.py`](../../src/runtime/settings.py) normalisiert
+  Web- und eingebettete Tag-Modi getrennt.
+  [`src/roomcards/web/index.html`](../../src/roomcards/web/index.html),
+  [`src/roomcards/web/static/app.js`](../../src/roomcards/web/static/app.js)
+  und [`src/roomcards/web/static/style.css`](../../src/roomcards/web/static/style.css)
+  ergänzen die verständliche Anzeige ausgeschlossener Tags, ordnen die
+  Sortierung neu an und aktualisieren Vorschaubilder nach erfolgreichen
+  automatischen Room-Reloads.
+* **Runtime, Download und Controls:**
+  [`src/runtime/core.py`](../../src/runtime/core.py) erlaubt ein konfigurierbares
+  Runtime-Log-Verzeichnis über `PLAYERGRID_LOG_DIR`.
+  [`src/runtime/dl_cb.py`](../../src/runtime/dl_cb.py) unterscheidet permanente
+  Offline-/Privatfehler von temporären Netzwerkfehlern und behandelt Retries
+  entsprechend. [`src/ui/player_card_builder.py`](../../src/ui/player_card_builder.py)
+  skaliert Player-Controls proportional zur UI-Skalierung.
+* **Governance-Code:** [`tools/governance_protocol.py`](../../tools/governance_protocol.py)
+  und [`tools/governance_dashboard.py`](../../tools/governance_dashboard.py)
+  persistieren Dispatches und Übergaben und prüfen Rollen-Scopes sowie
+  geänderte Dateien; die zugehörigen Verträge stehen in
+  [`tests/test_governance_protocol.py`](../../tests/test_governance_protocol.py).
+* **Regressionstests:** Ergänzt bzw. erweitert wurden
+  [`tests/player/test_growing_file_manager.py`](../../tests/player/test_growing_file_manager.py),
+  [`tests/player/test_player_session.py`](../../tests/player/test_player_session.py),
+  [`tests/player/test_runtime_log_regressions.py`](../../tests/player/test_runtime_log_regressions.py),
+  [`tests/player/test_stream_reconnect_nonblocking.py`](../../tests/player/test_stream_reconnect_nonblocking.py),
+  [`tests/player/test_window_minimize_throttle.py`](../../tests/player/test_window_minimize_throttle.py),
+  [`tests/player/test_player_grid_multi_stream.py`](../../tests/player/test_player_grid_multi_stream.py),
+  [`tests/player/test_reload_close_race.py`](../../tests/player/test_reload_close_race.py),
+  [`tests/player/test_stream_reconnect_manager.py`](../../tests/player/test_stream_reconnect_manager.py),
+  [`tests/roomcards/test_roomlist_contract.py`](../../tests/roomcards/test_roomlist_contract.py),
+  [`tests/runtime/test_dl_cb_fallback.py`](../../tests/runtime/test_dl_cb_fallback.py),
+  [`tests/runtime/test_settings_additional.py`](../../tests/runtime/test_settings_additional.py),
+  [`tests/unit/test_core.py`](../../tests/unit/test_core.py) und
+  [`tests/verify_web_ui.py`](../../tests/verify_web_ui.py).
+  [`tests/conftest.py`](../../tests/conftest.py) isoliert Runtime-Logs pro
+  Testlauf; [`tests/check_flet_api.py`](../../tests/check_flet_api.py) prüft
+  zusätzlich die Keywords von `flet_video.Video` gegen die installierte API.
+* **Separates Referenzprojekt:** `Gridplayer-main/` wurde als eigenständiger
+  Projektbaum mit eigener `src/`-Struktur, Tests, Dokumentation und CI
+  aufgenommen. Er ist kein Import- oder Laufzeitpfad der PlayerGrid-App im
+  Repository-Root.
 
 ## 2026-11-24
 
@@ -46,7 +165,8 @@
   Methoden wurden geprüft; der Klassenkörper enthält keine konkurrierende
   Layout-Implementierung.
 
-Kompakte Übersicht der wesentlichen Änderungen und Meilensteine (Oktober–November 2026).
+Kompakte Übersicht der wesentlichen Änderungen und Meilensteine
+(Oktober–Dezember 2026).
 
 > **Ausführliche Dokumentation:** Alle technischen Details, Codezeilen-Referenzen, Test-Pass-Raten und Sequenzanalysen befinden sich in [`docs/archive/RECENT_CHANGES_DETAILS_202610.md`](../archive/RECENT_CHANGES_DETAILS_202610.md).  
 > **Ältere Historie (Juli – 09. Oktober 2026):** [`docs/archive/RECENT_CHANGES_archive_202607_20261009.md`](../archive/RECENT_CHANGES_archive_202607_20261009.md).
